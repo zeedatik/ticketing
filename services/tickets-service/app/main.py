@@ -7,7 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from . import auth, cognito, config, db, events, ses_identity
+from . import auth, cognito, config, db, events, ses_identity, system
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("main")
@@ -21,6 +21,7 @@ app = FastAPI(
 )
 if config.CORS_ORIGINS:
     app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"])
+system.install_middleware(app)
 
 
 @app.on_event("startup")
@@ -38,6 +39,12 @@ def healthz():
 def readyz():
     db.fetch_one("SELECT 1 AS ok")
     return {"status": "ready"}
+
+
+# ---------- observabilidad (solo admin) ----------
+@app.get("/api/v1/admin/system", tags=["admin"])
+def admin_system(user=Depends(auth.require_roles("admin"))):
+    return system.snapshot()
 
 
 # ---------- modelos ----------

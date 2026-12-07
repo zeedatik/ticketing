@@ -288,3 +288,151 @@ def test_notifications_verify(env, cog):
     assert r.json()["status"] in ("PENDING", "VERIFIED")  # moto puede verificar al instante
     assert _ses_has("viejo2@x.com")
     assert c.post("/api/v1/users/me/notifications/verify", headers=H(tk)).json()["status"] in ("PENDING", "VERIFIED")
+
+
+# ---------- panel Sistema (/api/v1/admin/system) ----------
+K8S_SAMPLE = {
+    "/api/v1/namespaces/mesa-ayuda/pods": {"items": [
+        {"metadata": {"name": "api-1", "labels": {"app": "tickets"}, "creationTimestamp": "2020-01-01T00:00:00Z"},
+         "status": {"phase": "Running", "conditions": [{"type": "Ready", "status": "True"}],
+                    "containerStatuses": [{"restartCount": 2}, {"restartCount": 1}]}},
+        {"metadata": {"name": "web-1", "labels": {"app": "front"}, "creationTimestamp": "2020-01-01T00:00:00Z"},
+         "status": {"phase": "Pending", "conditions": [{"type": "Ready", "status": "False"}], "containerStatuses": []}},
+    ]},
+    "/apis/apps/v1/namespaces/mesa-ayuda/deployments": {"items": [
+        {"metadata": {"name": "tickets"}, "spec": {"replicas": 3}, "status": {"readyReplicas": 2, "availableReplicas": 2}},
+        {"metadata": {"name": "front"}, "spec": {"replicas": 1}, "status": {}},
+    ]},
+    "/apis/autoscaling/v2/namespaces/mesa-ayuda/horizontalpodautoscalers": {"items": [
+        {"metadata": {"name": "tickets-hpa"},
+         "spec": {"scaleTargetRef": {"kind": "Deployment", "name": "tickets"}, "minReplicas": 2, "maxReplicas": 6,
+                  "metrics": [{"type": "Resource", "resource": {"name": "cpu", "target": {"type": "Utilization", "averageUtilization": 70}}}]},
+         "status": {"currentReplicas": 2, "desiredReplicas": 3,
+                    "currentMetrics": [{"type": "Resource", "resource": {"name": "cpu", "current": {"averageUtilization": 55}}}]}},
+    ]},
+    "/apis/metrics.k8s.io/v1beta1/namespaces/mesa-ayuda/pods": {"items": [
+        {"metadata": {"name": "api-1"}, "containers": [{"usage": {"cpu": "100000000n", "memory": "65536Ki"}},
+                                                        {"usage": {"cpu": "20m", "memory": "64Mi"}}]},
+    ]},
+}
+
+
+@pytest.fixture
+def sysmod():
+    from app import system
+    system.reset_cache()
+    yield system
+    system.reset_cache()
+
+
+def _no_cluster(path):
+    raise OSError("sin cluster")
+
+
+def test_system_requires_admin(env, sysmod):
+    c = env["client"]
+    assert c.get("/api/v1/admin/system").status_code == 401
+    assert c.get("/api/v1/admin/system", headers=H(token("ana@x.com", "Ana"))).status_code == 403
+    assert c.get("/api/v1/admin/system", headers=H(token("agente@x.com", "Agente", ["agent"]))).status_code == 403
+
+
+def test_system_contract_without_cluster(env, sysmod, monkeypatch):
+    from app import config
+    monkeypatch.setattr(sysmod, "k8s_get", _no_cluster)
+    r = env["client"].get("/api/v1/admin/system", headers=H(token("adm@x.com", "Adm", ["admin"])))
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert set(j) == {"generated_at", "service", "cluster", "tickets", "notifications", "users"}
+    assert j["generated_at"].endswith("+00:00") or j["generated_at"].endswith("Z")
+    s = j["service"]
+    assert isinstance(s["pod"], str) and isinstance(s["uptime_seconds"], int)
+    assert isinstance(s["requests_total"], int) and isinstance(s["errors_5xx"], int)
+    assert s["avg_latency_ms"] is None or isinstance(s["avg_latency_ms"], float)
+    assert j["cluster"] == {"available": False, "namespace": "mesa-ayuda", "deployments": [], "hpa": [], "pods": []}
+    t = j["tickets"]
+    assert set(t["by_status"]) == set(config.VALID_STATUS) and set(t["by_priority"]) == set(config.VALID_PRIORITY)
+    assert all(isinstance(v, int) for v in list(t["by_status"].values()) + list(t["by_priority"].values()))
+    assert isinstance(t["total"], int) and isinstance(t["open_urgent"], int) and isinstance(t["created_last_24h"], int)
+    assert t["total"] == sum(t["by_status"].values())
+    assert t["avg_resolution_hours"] is None or isinstance(t["avg_resolution_hours"], float)
+    n = j["notifications"]
+    assert all(isinstance(n[k], int) for k in ("total", "sent", "failed"))
+    assert n["last_sent_at"] is None or isinstance(n["last_sent_at"], str)
+    assert set(j["users"]["by_role"]) == {"requester", "agent", "admin"}
+    assert j["users"]["total"] == sum(j["users"]["by_role"].values()) and j["users"]["total"] >= 1
+
+
+def test_quantity_parsing(sysmod):
+    assert sysmod.parse_cpu_millicores("123456789n") == 123
+    assert sysmod.parse_cpu_millicores("12m") == 12
+    assert sysmod.parse_cpu_millicores("1") == 1000
+    assert sysmod.parse_cpu_millicores("0.5") == 500
+    assert sysmod.parse_cpu_millicores(None) is None and sysmod.parse_cpu_millicores("xx") is None
+    assert sysmod.parse_memory_mib("12345Ki") == 12
+    assert sysmod.parse_memory_mib("12Mi") == 12
+    assert sysmod.parse_memory_mib("1Gi") == 1024
+    assert sysmod.parse_memory_mib(str(5 * 1024 * 1024)) == 5
+    assert sysmod.parse_memory_mib(None) is None and sysmod.parse_memory_mib("zz") is None
+
+
+def test_system_cluster_values(env, sysmod, monkeypatch):
+    monkeypatch.setattr(sysmod, "k8s_get", lambda path: K8S_SAMPLE[path])
+    j = env["client"].get("/api/v1/admin/system", headers=H(token("adm@x.com", "Adm", ["admin"]))).json()
+    cl = j["cluster"]
+    assert cl["available"] is True and cl["namespace"] == "mesa-ayuda"
+    assert cl["deployments"] == [
+        {"name": "tickets", "desired": 3, "ready": 2, "available": 2},
+        {"name": "front", "desired": 1, "ready": 0, "available": 0},
+    ]
+    assert cl["hpa"] == [{"name": "tickets-hpa", "target": "Deployment/tickets", "min": 2, "max": 6,
+                          "current_replicas": 2, "desired_replicas": 3, "cpu_current_pct": 55, "cpu_target_pct": 70}]
+    api, web = cl["pods"]
+    assert (api["name"], api["app"], api["phase"], api["ready"], api["restarts"]) == ("api-1", "tickets", "Running", True, 3)
+    assert api["cpu_millicores"] == 120 and api["memory_mib"] == 128
+    assert api["age_seconds"] > 100_000_000 // 4
+    assert (web["app"], web["phase"], web["ready"], web["restarts"]) == ("front", "Pending", False, 0)
+    assert web["cpu_millicores"] is None and web["memory_mib"] is None
+
+
+def test_system_metrics_failure_keeps_cluster(env, sysmod, monkeypatch):
+    def get(path):
+        if "metrics.k8s.io" in path:
+            raise OSError("sin metrics-server")
+        return K8S_SAMPLE[path]
+    monkeypatch.setattr(sysmod, "k8s_get", get)
+    cl = env["client"].get("/api/v1/admin/system", headers=H(token("adm@x.com", "Adm", ["admin"]))).json()["cluster"]
+    assert cl["available"] is True and cl["pods"][0]["cpu_millicores"] is None
+
+
+def test_system_counters_and_cache(env, sysmod, monkeypatch):
+    c, adm = env["client"], H(token("adm@x.com", "Adm", ["admin"]))
+    monkeypatch.setattr(sysmod, "k8s_get", _no_cluster)
+    base = sysmod.service_stats()
+    c.get("/healthz")
+    c.get("/readyz")
+    assert sysmod.service_stats()["requests_total"] == base["requests_total"]  # salud no cuenta
+    c.get("/api/v1/users/me")  # 401
+    c.get("/api/v1/users/me", headers=adm)
+    after = sysmod.service_stats()
+    assert after["requests_total"] == base["requests_total"] + 2
+    assert after["avg_latency_ms"] is not None and after["avg_latency_ms"] >= 0
+    assert after["uptime_seconds"] >= base["uptime_seconds"]
+    sysmod.record_request(503, 0.01)
+    assert sysmod.service_stats()["errors_5xx"] == base["errors_5xx"] + 1
+    # cache: dos llamadas seguidas consultan el cluster una sola vez
+    calls = []
+    monkeypatch.setattr(sysmod, "k8s_get", lambda p: calls.append(p) or {"items": []})
+    sysmod.reset_cache()
+    c.get("/api/v1/admin/system", headers=adm)
+    n = len(calls)
+    c.get("/api/v1/admin/system", headers=adm)
+    assert n > 0 and len(calls) == n
+
+
+def test_init_schema_concurrente(env):
+    """Varias replicas migrando a la vez no deben fallar (candado de migracion)."""
+    from concurrent.futures import ThreadPoolExecutor
+    from app import db
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        resultados = list(ex.map(lambda _: db.init_schema(), range(6)))
+    assert resultados == [None] * 6

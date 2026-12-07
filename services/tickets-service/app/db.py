@@ -66,8 +66,15 @@ def pool():
     return _pool
 
 
+SCHEMA_LOCK_KEY = 727001  # clave arbitraria del candado de migracion
+
+
 def init_schema():
+    # Con varias replicas arrancando a la vez, CREATE TABLE IF NOT EXISTS puede chocar entre transacciones
+    # concurrentes (UniqueViolation en pg_type). El candado transaccional serializa la migracion y se libera
+    # solo al terminar la transaccion.
     with pool().connection() as conn:
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", (SCHEMA_LOCK_KEY,))
         conn.execute(SCHEMA)
 
 
