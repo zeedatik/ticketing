@@ -1,0 +1,14 @@
+# Copia este archivo a terraform.tfvars y ajusta con tus datos reales (NO subir secretos)
+owner               = "tu-nombre"
+monthly_budget_usd  = "25"
+alert_emails        = ["integrante1@ejemplo.com", "integrante2@ejemplo.com"]
+ses_verified_emails = ["integrante1@ejemplo.com", "profesor@ejemplo.com"]
+ses_from_email      = "integrante1@ejemplo.com"
+
+# Paso 4 (Base sin costo alto): todo en false
+# Paso 5 (F3): enable_rds = true
+# Paso 6 (F4/F6/F7): enable_nat_gateway = true, enable_rds = true, enable_eks = true
+enable_nat_gateway      = false
+enable_rds              = false
+enable_rds_read_replica = false
+enable_eks              = false

@@ -1,0 +1,10 @@
+# Renombra este archivo a backend.tf después de ejecutar bootstrap/
+terraform {
+  backend "s3" {
+    bucket         = "mesa-ayuda-tfstate-<ACCOUNT_ID>"
+    key            = "envs/dev/terraform.tfstate"
+    region         = "us-east-1"
+    dynamodb_table = "mesa-ayuda-tflock"
+    encrypt        = true
+  }
+}
