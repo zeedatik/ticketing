@@ -1,0 +1,6 @@
+deployment "tickets-service" successfully rolled out
+deployment "notifications-service" successfully rolled out
+deployment "frontend" successfully rolled out
+CSP: sha256-l1I2yApZ96m2t0PUdrbqaq2+9SVu3KLjCocp/Y4oofM=
+RESULTADO FINAL -> PASA: 230  FALLA: 0  INFO: 8
+RESUMEN: 230 PASA, 0 FALLA, 8 INFO

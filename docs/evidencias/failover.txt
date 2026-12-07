@@ -1,0 +1,22 @@
+################ Prueba de failover: se eliminan pods con el sitio recibiendo peticiones
+== estado inicial
+  frontend-68f68d8c4-cv5j9 1/1 Running
+  frontend-68f68d8c4-mkbwk 1/1 Running
+  tickets-service-749ccd4d8-xgg9w 1/1 Running
+  tickets-service-749ccd4d8-znhxf 1/1 Running
+== t=6s   se elimina el pod del API: tickets-service-749ccd4d8-xgg9w
+== t=20s  se elimina el pod del front: frontend-68f68d8c4-cv5j9
+== t=26s  estado durante la recuperacion
+  frontend-68f68d8c4-mkbwk 1/1 Running
+  frontend-68f68d8c4-w8kmm 1/1 Running
+  tickets-service-749ccd4d8-qm2tb 1/1 Running
+  tickets-service-749ccd4d8-znhxf 1/1 Running
+== resultado del trafico (healthz API / portada front)
+  peticiones medidas: 200 pares  |  ambos 200: 200  |  con algun fallo: 0
+  codigos distintos vistos:
+        400 200
+== estado final
+  frontend-68f68d8c4-mkbwk 1/1 Running reinicios=0
+  frontend-68f68d8c4-w8kmm 1/1 Running reinicios=0
+  tickets-service-749ccd4d8-qm2tb 1/1 Running reinicios=0
+  tickets-service-749ccd4d8-znhxf 1/1 Running reinicios=0

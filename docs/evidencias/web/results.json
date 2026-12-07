@@ -1,0 +1,1438 @@
+[
+ {
+  "sc": "1",
+  "name": "titulo y descripcion",
+  "ok": true,
+  "detail": "\"Gestión de incidentes y solicitudes de soporte\""
+ },
+ {
+  "sc": "1",
+  "name": "3 capacidades, 4 pasos, 3 roles",
+  "ok": true,
+  "detail": "3/4/3"
+ },
+ {
+  "sc": "1",
+  "name": "botones Iniciar sesion / Crear cuenta (cabecera y hero)",
+  "ok": true,
+  "detail": "[\"Iniciar sesión\",\"Crear cuenta\",\"Iniciar sesión\",\"Crear cuenta\"]"
+ },
+ {
+  "sc": "1",
+  "name": "0 errores/avisos de consola ni excepciones",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "1",
+  "name": "0 violaciones de CSP",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "1",
+  "name": "0 respuestas 4xx/5xx ni peticiones fallidas a recursos del sitio",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "1",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "2",
+  "name": "portada -> acceso (#/acceso)",
+  "ok": true,
+  "detail": "#/acceso"
+ },
+ {
+  "sc": "2",
+  "name": "acceso -> registro",
+  "ok": true,
+  "detail": "#/registro"
+ },
+ {
+  "sc": "2",
+  "name": "registro valido -> confirmar con aviso",
+  "ok": true,
+  "detail": "#/confirmar Cuenta creada. Revisa tu correo."
+ },
+ {
+  "sc": "2",
+  "name": "POST /auth/signup enviado una vez",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "sc": "2",
+  "name": "confirmar -> acceso con mensaje",
+  "ok": true,
+  "detail": "#/acceso"
+ },
+ {
+  "sc": "2",
+  "name": "\"Volver al inicio\" -> portada",
+  "ok": true,
+  "detail": "#/"
+ },
+ {
+  "sc": "2",
+  "name": "logo desde acceso -> portada",
+  "ok": true,
+  "detail": "#/"
+ },
+ {
+  "sc": "2",
+  "name": "#/confirmar sin registro previo -> #/registro",
+  "ok": true,
+  "detail": "#/registro"
+ },
+ {
+  "sc": "2",
+  "name": "logo desde la app -> portada y NO redirige fuera",
+  "ok": true,
+  "detail": "{\"hash\":\"#/\",\"land\":true,\"auth\":false,\"app\":false,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1293}"
+ },
+ {
+  "sc": "2",
+  "name": "portada con sesion: \"Ir al portal de tickets\", nombre y \"Cerrar sesion\"",
+  "ok": true,
+  "detail": "{\"portal\":true,\"out\":true,\"user\":\"Ana Prueba\",\"anon\":true,\"portalTxt\":\"Ir al portal de tickets\"}"
+ },
+ {
+  "sc": "2",
+  "name": "\"Ir al portal\" -> #/tickets",
+  "ok": true,
+  "detail": "#/tickets"
+ },
+ {
+  "sc": "2",
+  "name": "\"Cerrar sesion\" en portada -> portada anonima y sin token",
+  "ok": true,
+  "detail": "#/ tok=null"
+ },
+ {
+  "sc": "2",
+  "name": "Comportamiento: abrir/recargar #/ con sesion redirige a #/tickets (por diseno, linea final del script)",
+  "ok": true,
+  "info": true,
+  "detail": "hash=#/tickets land=false"
+ },
+ {
+  "sc": "2",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "3",
+  "name": "login guarda token en localStorage(\"tok\"), no en sessionStorage, y va a #/tickets",
+  "ok": true,
+  "detail": "{\"ls\":true,\"ss\":null,\"hash\":\"#/tickets\"}"
+ },
+ {
+  "sc": "3",
+  "name": "peticiones llevan Authorization: Bearer",
+  "ok": true,
+  "detail": "Bearer eyJhb"
+ },
+ {
+  "sc": "3",
+  "name": "recargar mantiene la sesion",
+  "ok": true,
+  "detail": "#/tickets"
+ },
+ {
+  "sc": "3",
+  "name": "segunda pestana entra directo a la app",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "3",
+  "name": "cerrar sesion en una pestana cierra la otra (evento storage)",
+  "ok": true,
+  "detail": "{\"hash\":\"#/\",\"land\":true,\"auth\":false,\"app\":false,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":0,\"text\":1300}"
+ },
+ {
+  "sc": "3",
+  "name": "iniciar sesion en otra pestana -> la pestana anonima entra a la app",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "3",
+  "name": "token expirado = sin sesion (acceso, token eliminado, 0 llamadas API)",
+  "ok": true,
+  "detail": "#/acceso tok=null api=0"
+ },
+ {
+  "sc": "3",
+  "name": "401 en una llamada -> #/acceso con \"Tu sesión expiró\" y token borrado",
+  "ok": true,
+  "detail": "#/acceso \"Tu sesión expiró, inicia sesión de nuevo\" tok=null"
+ },
+ {
+  "sc": "3",
+  "name": "tras expirar, nuevo login vuelve a la ruta pedida (#/tickets)",
+  "ok": true,
+  "detail": "#/tickets"
+ },
+ {
+  "sc": "3",
+  "name": "401 en /users/me al arrancar -> acceso con aviso",
+  "ok": true,
+  "detail": "#/acceso Tu sesión expiró, inicia sesión de nuevo"
+ },
+ {
+  "sc": "3",
+  "name": "migracion: token en sessionStorage pasa a localStorage y se elimina de sessionStorage",
+  "ok": true,
+  "detail": "{\"ls\":true,\"ss\":null}"
+ },
+ {
+  "sc": "3",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "4",
+  "name": "tras login: estado consistente (#/tickets)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "login deja #/tickets",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "4",
+  "name": "detalle abierto: estado consistente (#/tickets/10000000-0000-4000-8000-000000000001)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets/10000000-0000-4000-8000-000000000001\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":true,\"rows\":8,\"text\":1735}"
+ },
+ {
+  "sc": "4",
+  "name": "abrir detalle -> #/tickets/<id>",
+  "ok": true,
+  "detail": "#/tickets/10000000-0000-4000-8000-000000000001"
+ },
+ {
+  "sc": "4",
+  "name": "Atras 1 (cierra detalle): estado consistente (#/tickets)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "Atras cierra el detalle y sigue en la app",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "Atras 2 (portada): estado consistente ()",
+  "ok": true,
+  "detail": " {\"hash\":\"\",\"land\":true,\"auth\":false,\"app\":false,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1293}"
+ },
+ {
+  "sc": "4",
+  "name": "Atras llega a la portada (con sesion)",
+  "ok": true,
+  "detail": "{\"hash\":\"\",\"land\":true,\"auth\":false,\"app\":false,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1293}"
+ },
+ {
+  "sc": "4",
+  "name": "portada por Atras muestra \"Ir al portal\"",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "4",
+  "name": "Adelante 1: estado consistente (#/tickets)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "Adelante vuelve a tickets",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "Adelante 2: estado consistente (#/tickets/10000000-0000-4000-8000-000000000001)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets/10000000-0000-4000-8000-000000000001\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":true,\"rows\":8,\"text\":1735}"
+ },
+ {
+  "sc": "4",
+  "name": "Adelante reabre el detalle",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets/10000000-0000-4000-8000-000000000001\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":true,\"rows\":8,\"text\":1735}"
+ },
+ {
+  "sc": "4",
+  "name": "Esc cierra detalle: estado consistente (#/tickets)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "Esc cierra detalle y queda en #/tickets",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "tras cerrar sesion: estado consistente (#/)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/\",\"land\":true,\"auth\":false,\"app\":false,\"views\":[\"profile\"],\"cur\":[\"profile\"],\"dlg\":false,\"rows\":0,\"text\":1300}"
+ },
+ {
+  "sc": "4",
+  "name": "logout -> portada anonima",
+  "ok": true,
+  "detail": "{\"hash\":\"#/\",\"land\":true,\"auth\":false,\"app\":false,\"views\":[\"profile\"],\"cur\":[\"profile\"],\"dlg\":false,\"rows\":0,\"text\":1300}"
+ },
+ {
+  "sc": "4",
+  "name": "Atras tras logout: estado consistente (#/acceso)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/acceso\",\"land\":false,\"auth\":true,\"app\":false,\"views\":[\"profile\"],\"cur\":[\"profile\"],\"dlg\":false,\"rows\":0,\"text\":76}"
+ },
+ {
+  "sc": "4",
+  "name": "Atras tras logout NO muestra contenido protegido (redirige a acceso)",
+  "ok": true,
+  "detail": "{\"hash\":\"#/acceso\",\"land\":false,\"auth\":true,\"app\":false,\"views\":[\"profile\"],\"cur\":[\"profile\"],\"dlg\":false,\"rows\":0,\"text\":76}"
+ },
+ {
+  "sc": "4",
+  "name": "texto de tickets no visible tras logout+Atras",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "4",
+  "name": "ruta protegida sin sesion -> #/acceso",
+  "ok": true,
+  "detail": "#/acceso"
+ },
+ {
+  "sc": "4",
+  "name": "tras login vuelve a la ruta pedida (#/perfil)",
+  "ok": true,
+  "detail": "{\"hash\":\"#/perfil\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"profile\"],\"cur\":[\"profile\"],\"dlg\":false,\"rows\":0,\"text\":260}"
+ },
+ {
+  "sc": "4",
+  "name": "enlace directo al detalle sin sesion: tras login abre el detalle",
+  "ok": true,
+  "detail": "#/tickets/20000000-0000-4000-8000-000000000002"
+ },
+ {
+  "sc": "4",
+  "name": "enlace directo #/tickets/<id>: estado consistente (#/tickets/20000000-0000-4000-8000-000000000002)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets/20000000-0000-4000-8000-000000000002\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":true,\"rows\":8,\"text\":1751}"
+ },
+ {
+  "sc": "4",
+  "name": "enlace directo con sesion abre el detalle",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets/20000000-0000-4000-8000-000000000002\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":true,\"rows\":8,\"text\":1751}"
+ },
+ {
+  "sc": "4",
+  "name": "recarga en #/perfil: estado consistente (#/perfil)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/perfil\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"profile\"],\"cur\":[\"profile\"],\"dlg\":false,\"rows\":0,\"text\":260}"
+ },
+ {
+  "sc": "4",
+  "name": "recargar en #/perfil conserva la vista",
+  "ok": true,
+  "detail": "{\"hash\":\"#/perfil\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"profile\"],\"cur\":[\"profile\"],\"dlg\":false,\"rows\":0,\"text\":260}"
+ },
+ {
+  "sc": "4",
+  "name": "solicitante en #/usuarios -> #/tickets con aviso",
+  "ok": true,
+  "detail": "#/tickets toast=\"No tienes acceso a esa sección.\""
+ },
+ {
+  "sc": "4",
+  "name": "solicitante en #/sistema -> #/tickets con aviso",
+  "ok": true,
+  "detail": "#/tickets toast=\"No tienes acceso a esa sección.\""
+ },
+ {
+  "sc": "4",
+  "name": "ruta desconocida #/xyz (sin sesion): estado consistente (#/)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/\",\"land\":true,\"auth\":false,\"app\":false,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":0,\"text\":1300}"
+ },
+ {
+  "sc": "4",
+  "name": "ruta desconocida #/xyz (sin sesion) -> #/",
+  "ok": true,
+  "detail": "#/"
+ },
+ {
+  "sc": "4",
+  "name": "ruta desconocida #/xyz (con sesion): estado consistente (#/tickets)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "ruta desconocida #/xyz (con sesion) -> #/tickets",
+  "ok": true,
+  "detail": "#/tickets"
+ },
+ {
+  "sc": "4",
+  "name": "ruta desconocida #/tickets/a/b (con sesion): estado consistente (#/tickets)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "ruta desconocida #/tickets/a/b (con sesion) -> #/tickets",
+  "ok": true,
+  "detail": "#/tickets"
+ },
+ {
+  "sc": "4",
+  "name": "ruta desconocida #/tickets/%E0%A4%A (con sesion): estado consistente (#/tickets)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "4",
+  "name": "ruta desconocida #/tickets/%E0%A4%A (con sesion) -> #/tickets",
+  "ok": true,
+  "detail": "#/tickets"
+ },
+ {
+  "sc": "4",
+  "name": "ticket inexistente: estado consistente (#/tickets)",
+  "ok": true,
+  "detail": " {\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1457}"
+ },
+ {
+  "sc": "4",
+  "name": "detalle de ticket inexistente -> toast y #/tickets",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1457}"
+ },
+ {
+  "sc": "4",
+  "name": "fuzz de 60 pasos (menu, logo, filas, Atras, Adelante, Esc): sin estados inconsistentes ni en blanco",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "4",
+  "name": "sin excepciones JS durante la navegacion",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "4",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "5",
+  "name": "requester: menu = Tickets, Nuevo ticket, Mi perfil",
+  "ok": true,
+  "detail": "[\"Tickets\",\"Nuevo ticket\",\"Mi perfil\"]"
+ },
+ {
+  "sc": "5",
+  "name": "requester: filtro \"Solo asignados a mi\" oculto",
+  "ok": true,
+  "detail": "false"
+ },
+ {
+  "sc": "5",
+  "name": "requester: etiqueta de rol en la barra",
+  "ok": true,
+  "detail": "Solicitante"
+ },
+ {
+  "sc": "5",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "5",
+  "name": "agent: menu = Tickets, Nuevo ticket, Mi perfil",
+  "ok": true,
+  "detail": "[\"Tickets\",\"Nuevo ticket\",\"Mi perfil\"]"
+ },
+ {
+  "sc": "5",
+  "name": "agent: filtro \"Solo asignados a mi\" visible",
+  "ok": true,
+  "detail": "true"
+ },
+ {
+  "sc": "5",
+  "name": "agent: etiqueta de rol en la barra",
+  "ok": true,
+  "detail": "Agente"
+ },
+ {
+  "sc": "5",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "5",
+  "name": "admin: menu = Tickets, Nuevo ticket, Mi perfil, Usuarios, Sistema",
+  "ok": true,
+  "detail": "[\"Tickets\",\"Nuevo ticket\",\"Mi perfil\",\"Usuarios\",\"Sistema\"]"
+ },
+ {
+  "sc": "5",
+  "name": "admin: filtro \"Solo asignados a mi\" visible",
+  "ok": true,
+  "detail": "true"
+ },
+ {
+  "sc": "5",
+  "name": "admin: etiqueta de rol en la barra",
+  "ok": true,
+  "detail": "Administrador"
+ },
+ {
+  "sc": "5",
+  "name": "admin: Usuarios lista y su propio rol esta deshabilitado",
+  "ok": true,
+  "detail": "{\"n\":4,\"selfDis\":true,\"other\":false}"
+ },
+ {
+  "sc": "5",
+  "name": "admin: cambiar rol hace PUT /users/<id>/role",
+  "ok": true,
+  "detail": "{\"role\":\"admin\"}"
+ },
+ {
+  "sc": "5",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "6",
+  "name": "contadores (6 KPI), tablas (despliegues, HPA, pods) y barras",
+  "ok": true,
+  "detail": "[\"2 / 3 Pods listos\",\"3 / 4 Réplicas listas\",\"6 Tickets abiertos\",\"2 Urgentes abiertos\",\"18 Avisos enviados\",\"2 Avisos fallidos\"] tablas=3 barras=18"
+ },
+ {
+  "sc": "6",
+  "name": "KPI \"Pods listos 2 / 3\" y \"Replicas listas 3 / 4\"",
+  "ok": true,
+  "detail": "2 / 3 Pods listos | 3 / 4 Réplicas listas"
+ },
+ {
+  "sc": "6",
+  "name": "tarjetas de tickets/estado/prioridad/notificaciones/usuarios presentes",
+  "ok": true,
+  "detail": "Despliegues, Autoescalado (HPA), Pods (mesa-ayuda), Tickets por estado, Tickets por prioridad, Notificaciones, Usuarios por rol, Tickets, Esta instancia"
+ },
+ {
+  "sc": "6",
+  "name": "\"Actualizado hace N s\" visible",
+  "ok": true,
+  "detail": "Actualizado hace 0 s"
+ },
+ {
+  "sc": "6",
+  "name": "nombre de pod con HTML se muestra como texto",
+  "ok": true,
+  "detail": "{\"t\":true,\"i\":0}"
+ },
+ {
+  "sc": "6",
+  "name": "autorefresco dentro de la vista: ~1 peticion cada 5 s (3 en 15 s)",
+  "ok": true,
+  "detail": "3 en 15 s"
+ },
+ {
+  "sc": "6",
+  "name": "\"Actualizar ahora\" hace una peticion",
+  "ok": true,
+  "detail": "1"
+ },
+ {
+  "sc": "6",
+  "name": "al salir de la vista el autorefresco se DETIENE (0 peticiones en 15 s)",
+  "ok": true,
+  "detail": "0 en 15 s"
+ },
+ {
+  "sc": "6",
+  "name": "al reentrar no se duplican temporizadores (<=3 peticiones en 10 s incl. la inicial)",
+  "ok": true,
+  "detail": "2 en 10 s"
+ },
+ {
+  "sc": "6",
+  "name": "ir a la portada (logo) detiene el autorefresco",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "sc": "6",
+  "name": "cerrar sesion detiene el autorefresco",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "sc": "6",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "6",
+  "name": "cluster.available=false: aviso y el resto sigue",
+  "ok": true,
+  "detail": "{\"note\":\"Métricas del cluster no disponibles\",\"kpis\":[\"n/d Pods listos\",\"n/d Réplicas listas\",\"6 Tickets abiertos\",\"2 Urgentes abiertos\",\"18 Avisos enviados\",\"2 Avisos fallidos\"],\"tickets\":true,\"tbl\":0}"
+ },
+ {
+  "sc": "6",
+  "name": "respuesta vacia {} no rompe la vista",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "6",
+  "name": "403 muestra mensaje de error en el panel",
+  "ok": true,
+  "detail": "No se pudieron obtener las métricas del sistema: Acceso denegado"
+ },
+ {
+  "sc": "6",
+  "name": "tras el 403 la app sigue operando (lista de tickets)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "6",
+  "name": "fallo de red muestra \"No se pudo conectar\" sin romper",
+  "ok": true,
+  "detail": "No se pudieron obtener las métricas del sistema: No se pudo conectar con el servidor. Se reintentará automáticamente."
+ },
+ {
+  "sc": "6",
+  "name": "al volver el servicio el autorefresco recupera y oculta el error",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "6",
+  "name": "401 en Sistema -> acceso con aviso de sesion expirada",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "6",
+  "name": "sin excepciones JS en el panel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "6",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "lista: 8 tickets y contador \"Mostrando 8 de 8\"",
+  "ok": true,
+  "detail": "Mostrando 8 de 8 ticket(s)"
+ },
+ {
+  "sc": "7",
+  "name": "KPI: Abiertos 4, En progreso 2, Resueltos 1, Urgentes 2",
+  "ok": true,
+  "detail": "4 Abiertos|2 En progreso|1 Resueltos|2 Urgentes"
+ },
+ {
+  "sc": "7",
+  "name": "KPI \"En progreso\" filtra (2 filas)",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "sc": "7",
+  "name": "KPI \"Urgentes\" filtra por prioridad Urgente y estado Activos (sin resueltos ni cerrados)",
+  "ok": true,
+  "detail": "2 filas"
+ },
+ {
+  "sc": "7",
+  "name": "KPI \"Abiertos\" (4 = OPEN+REOPENED) muestra 4 filas al filtrar",
+  "ok": true,
+  "detail": "KPI dice 4, la lista muestra 4 (filtro aplicado: estado=ABIERTOS)"
+ },
+ {
+  "sc": "7",
+  "name": "filtro por estado",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "filtro por prioridad",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "filtro por texto",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "sin coincidencias: mensaje vacio",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "buscador global sincroniza y filtra",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "\"Solo asignados a mi\" envia assignee=me",
+  "ok": true,
+  "detail": "http://127.0.0.1:8080/api/v1/tickets?assignee=me&page_size=100"
+ },
+ {
+  "sc": "7",
+  "name": "KPI \"Urgentes\" coincide con las filas que muestra al hacer clic",
+  "ok": true,
+  "detail": "KPI=2, filas=2"
+ },
+ {
+  "sc": "7",
+  "name": "comentario vacio: error y sin POST",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "comentar: POST y el comentario aparece en la linea de tiempo",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "titulo \"Actividad (1)\"",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "agente cambia estado/prioridad/asignado: PATCH correcto",
+  "ok": true,
+  "detail": "{\"status\":\"IN_PROGRESS\",\"priority\":\"URGENT\",\"assignee_id\":\"u-ag2\"}"
+ },
+ {
+  "sc": "7",
+  "name": "la lista se refresca tras guardar (En progreso, Urgente, Agente Dos)",
+  "ok": true,
+  "detail": "#10000000 Impresora de planta baja sin tinta EN PROGRESO URGENTE Ana Prueba Agente Dos hace 1 h"
+ },
+ {
+  "sc": "7",
+  "name": "\"Asignarme\" envia assign_to_me",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "cerrar con boton X vuelve a #/tickets",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "crear con titulo vacio: error y sin POST",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "titulo de 2 caracteres rechazado",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "crear ticket: POST correcto, toast y vuelta a la lista con el nuevo ticket",
+  "ok": true,
+  "detail": "{\"title\":\"Ticket nuevo de prueba\",\"description\":\"Detalle\",\"priority\":\"HIGH\"}"
+ },
+ {
+  "sc": "7",
+  "name": "error 422 al crear: toast con role=alert, sigue en el formulario",
+  "ok": true,
+  "detail": "Ticket asignado a ti.Ticket creado correctamente.titulo invalido"
+ },
+ {
+  "sc": "7",
+  "name": "Mi perfil: correo y rol de solo lectura con valores",
+  "ok": true,
+  "detail": "{\"eRO\":true,\"rRO\":true,\"e\":\"ana@example.test\",\"r\":\"Agente\",\"n\":\"Ana Prueba\"}"
+ },
+ {
+  "sc": "7",
+  "name": "telefono invalido rechazado sin PATCH",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "nombre vacio rechazado",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "guardar perfil: PATCH {name,phone,department} y barra superior actualizada",
+  "ok": true,
+  "detail": "{\"name\":\"Ana Actualizada\",\"phone\":\"+52 55 1234-5678\",\"department\":\"Soporte\"}"
+ },
+ {
+  "sc": "7",
+  "name": "banner PENDING: visible con texto y boton \"Comprobar de nuevo\"",
+  "ok": true,
+  "detail": "{\"vis\":true,\"t\":\"Falta verificar tu correo en AWS para recibir avisos por correo. Revisa tu bandeja (y spam) y abre el enlace del mensaje de Amazon Web Services.\",\"b\":\"Comprobar de nuevo\",\"p\":\"Pendiente de verificar\"}"
+ },
+ {
+  "sc": "7",
+  "name": "banner NOT_FOUND: visible con texto y boton \"Enviar verificación\"",
+  "ok": true,
+  "detail": "{\"vis\":true,\"t\":\"Aún no tienes avisos por correo configurados. Envía la verificación para recibirlos.\",\"b\":\"Enviar verificación\",\"p\":\"No configurados\"}"
+ },
+ {
+  "sc": "7",
+  "name": "banner VERIFIED: oculto y perfil indica \"Activos\"",
+  "ok": true,
+  "detail": "{\"vis\":false,\"t\":\"\",\"b\":\"\",\"p\":\"Activos\"}"
+ },
+ {
+  "sc": "7",
+  "name": "\"Enviar verificacion\": POST y pasa a PENDING",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "\"Comprobar de nuevo\" con VERIFIED oculta el banner y muestra toast ok",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "fallo de notificaciones: sin banner y la app sigue",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "sin excepciones JS",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "7",
+  "name": "solicitante: detalle de solo lectura (sin estado/prioridad editables) pero puede comentar",
+  "ok": true,
+  "detail": "{\"dS\":false,\"save\":false,\"asg\":false,\"cb\":true}"
+ },
+ {
+  "sc": "7",
+  "name": "solicitante: no consulta /users?role=agent",
+  "ok": true,
+  "detail": "0"
+ },
+ {
+  "sc": "8",
+  "name": "lista: titulos con <img onerror> y <script> como TEXTO",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "8",
+  "name": "detalle: titulo, descripcion, autor y comentarios como TEXTO",
+  "ok": true,
+  "detail": "{\"bad\":0}"
+ },
+ {
+  "sc": "8",
+  "name": "usuarios: nombre con HTML como texto",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "8",
+  "name": "toast con detalle de servidor HTML como texto",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "8",
+  "name": "barra superior con nombre HTML como texto",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "8",
+  "name": "0 dialogos (alert/confirm) durante todo el escenario",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "8",
+  "name": "CSP bloquea <script> inline inyectado (window.__inj indefinido)",
+  "ok": true,
+  "detail": "{\"ev\":2,\"fn\":1}"
+ },
+ {
+  "sc": "8",
+  "name": "CSP bloquea manejador onclick inline inyectado",
+  "ok": true,
+  "detail": "{\"ev\":2,\"fn\":1}"
+ },
+ {
+  "sc": "8",
+  "name": "eval/new Function desde page.evaluate (CDP puede eximirlos; la CSP no incluye unsafe-eval)",
+  "ok": true,
+  "info": true,
+  "detail": "{\"ev\":2,\"fn\":1}"
+ },
+ {
+  "sc": "8",
+  "name": "se emite securitypolicyviolation por script-src",
+  "ok": true,
+  "detail": "script-src-elem inline | script-src-attr inline"
+ },
+ {
+  "sc": "8",
+  "name": "CSP con hash sha256 que coincide con el script inline actual",
+  "ok": true,
+  "detail": "hash='sha256-l1I2yApZ96m2t0PUdrbqaq2+9SVu3KLjCocp/Y4oofM=' csp=default-src 'none'; script-src 'sha256-l1I2yApZ96m2t0PUdrbqaq2+9SVu3KLjCocp/Y4oofM='; style-src 'self' 'unsafe-inline'; "
+ },
+ {
+  "sc": "8",
+  "name": "CSP: sin unsafe-inline/unsafe-eval en script-src, default-src none, frame-ancestors none, connect-src self",
+  "ok": true,
+  "detail": "default-src 'none'; script-src 'sha256-l1I2yApZ96m2t0PUdrbqaq2+9SVu3KLjCocp/Y4oofM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+ },
+ {
+  "sc": "8",
+  "name": "X-Frame-Options",
+  "ok": true,
+  "detail": "DENY"
+ },
+ {
+  "sc": "8",
+  "name": "Referrer-Policy",
+  "ok": true,
+  "detail": "no-referrer"
+ },
+ {
+  "sc": "8",
+  "name": "Permissions-Policy",
+  "ok": true,
+  "detail": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+ },
+ {
+  "sc": "8",
+  "name": "Cache-Control: no-cache",
+  "ok": true,
+  "detail": "no-cache"
+ },
+ {
+  "sc": "8",
+  "name": "X-Content-Type-Options: nosniff",
+  "ok": true,
+  "detail": "nosniff"
+ },
+ {
+  "sc": "8",
+  "name": "Cabeceras de \"/\"",
+  "ok": true,
+  "info": true,
+  "detail": "{\"server\":\"nginx\",\"date\":\"Mon, 07 Dec 2026 07:37:41 GMT\",\"content-type\":\"text/html\",\"content-length\":\"70325\",\"last-modified\":\"Mon, 07 Dec 2026 07:34:45 GMT\",\"connection\":\"keep-alive\",\"etag\":\"\\\"6b166195-112b5\\\"\",\"x-content-type-options\":\"nosniff\",\"x-frame-options\":\"DENY\",\"referrer-policy\":\"no-referrer\",\"permissions-policy\":\"camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()\",\"cross-origin-opener-policy\":\"same-origin\",\"cross-origin-resource-policy\":\"same-origin\",\"cache-control\":\"no-cache\",\"content-security-policy\":\"default-src 'none'; script-src 'sha256-l1I2yApZ96m2"
+ },
+ {
+  "sc": "8",
+  "name": "GET /no-existe-xyz",
+  "ok": true,
+  "info": true,
+  "detail": "status=200 csp=true xfo=DENY nosniff=nosniff"
+ },
+ {
+  "sc": "8",
+  "name": "respuestas 404 conservan cabeceras de seguridad (X-Frame-Options, nosniff)",
+  "ok": true,
+  "detail": "{\"s\":200,\"xfo\":\"DENY\",\"nosniff\":\"nosniff\"}"
+ },
+ {
+  "sc": "8",
+  "name": "0 fugas: el token no se envia a hosts externos",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "9",
+  "name": "movil: sin desbordamiento horizontal en portada",
+  "ok": true,
+  "detail": "390>390"
+ },
+ {
+  "sc": "9",
+  "name": "movil: sin desbordamiento horizontal en acceso",
+  "ok": true,
+  "detail": "390>390"
+ },
+ {
+  "sc": "9",
+  "name": "movil: sin desbordamiento horizontal en registro",
+  "ok": true,
+  "detail": "390>390"
+ },
+ {
+  "sc": "9",
+  "name": "movil: sin desbordamiento horizontal en lista de tickets",
+  "ok": true,
+  "detail": "390>390"
+ },
+ {
+  "sc": "9",
+  "name": "movil: sin desbordamiento horizontal en panel Sistema",
+  "ok": true,
+  "detail": "390>390"
+ },
+ {
+  "sc": "9",
+  "name": "movil: sin desbordamiento horizontal en Mi perfil",
+  "ok": true,
+  "detail": "390>390"
+ },
+ {
+  "sc": "9",
+  "name": "movil: sin desbordamiento horizontal en Nuevo ticket",
+  "ok": true,
+  "detail": "390>390"
+ },
+ {
+  "sc": "9",
+  "name": "movil: menu lateral colapsado (fuera de pantalla)",
+  "ok": true,
+  "detail": "{\"l\":-240,\"r\":0}"
+ },
+ {
+  "sc": "9",
+  "name": "movil: boton de menu visible con aria-expanded=false",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "9",
+  "name": "movil: boton de menu abre la barra lateral (aria-expanded=true)",
+  "ok": true,
+  "detail": "{\"l\":0,\"r\":240}"
+ },
+ {
+  "sc": "9",
+  "name": "movil: tocar el fondo (scrim) cierra el menu",
+  "ok": true,
+  "detail": "{\"l\":-240,\"r\":0}"
+ },
+ {
+  "sc": "9",
+  "name": "movil: elegir una opcion navega y cierra el menu",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "9",
+  "name": "movil detalle: panel a ancho completo, botones y cerrar dentro de pantalla, 1 columna, sin desbordamiento",
+  "ok": true,
+  "detail": "{\"w\":390,\"iw\":390,\"closeIn\":true,\"btns\":[true,true,true],\"ovf\":false,\"cols\":1,\"docOvf\":false}"
+ },
+ {
+  "sc": "9",
+  "name": "movil detalle: formulario de comentario alcanzable y usable",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "9",
+  "name": "movil detalle: se puede comentar",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "9",
+  "name": "movil detalle: titulo de 300 caracteres sin espacios no desborda",
+  "ok": true,
+  "detail": "{\"docOvf\":false,\"ovf\":false}"
+ },
+ {
+  "sc": "9",
+  "name": "movil lista: fila con titulo largo no desborda la pagina",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "9",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "9",
+  "name": "escritorio: sin desbordamiento horizontal en portada",
+  "ok": true,
+  "detail": "1440>1440"
+ },
+ {
+  "sc": "9",
+  "name": "escritorio: sin desbordamiento horizontal en acceso",
+  "ok": true,
+  "detail": "1440>1440"
+ },
+ {
+  "sc": "9",
+  "name": "escritorio: sin desbordamiento horizontal en registro",
+  "ok": true,
+  "detail": "1440>1440"
+ },
+ {
+  "sc": "9",
+  "name": "escritorio: sin desbordamiento horizontal en lista de tickets",
+  "ok": true,
+  "detail": "1440>1440"
+ },
+ {
+  "sc": "9",
+  "name": "escritorio: sin desbordamiento horizontal en panel Sistema",
+  "ok": true,
+  "detail": "1440>1440"
+ },
+ {
+  "sc": "9",
+  "name": "escritorio: sin desbordamiento horizontal en Mi perfil",
+  "ok": true,
+  "detail": "1440>1440"
+ },
+ {
+  "sc": "9",
+  "name": "escritorio: sin desbordamiento horizontal en Nuevo ticket",
+  "ok": true,
+  "detail": "1440>1440"
+ },
+ {
+  "sc": "9",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "10",
+  "name": "Orden de tabulacion acceso",
+  "ok": true,
+  "info": true,
+  "detail": "aBrand > tLogin > tSign > lE > lP > BUTTON:Entrar > aBack > BODY:Mesa de Ayuda\n    In"
+ },
+ {
+  "sc": "10",
+  "name": "acceso: orden logico Correo -> Contrasena -> Entrar",
+  "ok": true,
+  "detail": "aBrand > tLogin > tSign > lE > lP > BUTTON:Entrar > aBack > BODY:Mesa de Ayuda\n    In"
+ },
+ {
+  "sc": "10",
+  "name": "Orden de tabulacion registro",
+  "ok": true,
+  "info": true,
+  "detail": "aBrand > tLogin > tSign > sN > sE > sP > BUTTON:Crear cuenta > aBack > BODY:Mesa de Ayuda\n    In"
+ },
+ {
+  "sc": "10",
+  "name": "registro: orden Nombre -> Correo -> Contrasena -> Crear cuenta",
+  "ok": true,
+  "detail": "aBrand > tLogin > tSign > sN > sE > sP > BUTTON:Crear cuenta > aBack > BODY:Mesa de Ayuda\n    In"
+ },
+ {
+  "sc": "10",
+  "name": "foco visible en campos (borde+anillo)",
+  "ok": true,
+  "detail": "{\"id\":\"sE\",\"outline\":\"none 0px\",\"shadow\":\"rgb(31, 90, 143) 0px 0px 0px 2px\"}"
+ },
+ {
+  "sc": "10",
+  "name": "foco visible por teclado en boton y enlaces",
+  "ok": true,
+  "detail": "{\"id\":\"BUTTON\",\"o\":\"solid 2px\"}"
+ },
+ {
+  "sc": "10",
+  "name": "labels asociados en fLogin",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "10",
+  "name": "labels asociados en fSign",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "10",
+  "name": "labels asociados en fConf",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "10",
+  "name": "labels asociados en lista de tickets (filtros, busqueda global)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "10",
+  "name": "labels asociados en el detalle (estado, prioridad, asignado, comentario)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "10",
+  "name": "detalle: role=dialog, aria-modal, aria-labelledby y foco inicial en el dialogo",
+  "ok": true,
+  "detail": "{\"role\":\"dialog\",\"modal\":\"true\",\"lab\":\"No puedo acceder a la VPN\",\"focus\":\"dClose\"}"
+ },
+ {
+  "sc": "10",
+  "name": "foco atrapado dentro del dialogo (25 Tab)",
+  "ok": true,
+  "detail": "0 fuera"
+ },
+ {
+  "sc": "10",
+  "name": "foco atrapado dentro del dialogo (25 Shift+Tab)",
+  "ok": true,
+  "detail": "0 fuera"
+ },
+ {
+  "sc": "10",
+  "name": "al cerrar el detalle el foco vuelve a la fila",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "10",
+  "name": "aria: region de toasts (aria-live), banner (status/polite), mensaje de acceso, contador",
+  "ok": true,
+  "detail": "{\"reg\":\"polite\",\"regRole\":\"region\",\"ban\":[\"status\",\"polite\"],\"msg\":[\"status\",\"polite\"],\"cnt\":\"polite\",\"sysErr\":\"alert\"}"
+ },
+ {
+  "sc": "10",
+  "name": "toast de error con role=alert",
+  "ok": true,
+  "detail": "alert"
+ },
+ {
+  "sc": "10",
+  "name": "campo invalido: aria-invalid=true y aria-describedby al mensaje",
+  "ok": true,
+  "detail": "{\"inv\":\"true\",\"d\":\"nTe\"}"
+ },
+ {
+  "sc": "10",
+  "name": "registro: al invalidar la contrasena aria-describedby conserva la pista de requisitos (sPh)",
+  "ok": true,
+  "detail": "aria-describedby=\"sPh sPe\""
+ },
+ {
+  "sc": "10",
+  "name": "Tabs de acceso: aria-selected y tabindex (sin manejo de flechas, roving tabindex)",
+  "ok": true,
+  "info": true,
+  "detail": "{\"sel\":[\"false\",\"true\"],\"ti\":[0,0]}"
+ },
+ {
+  "sc": "10",
+  "name": "movil: con el menu cerrado el foco por teclado NO cae en enlaces ocultos fuera de pantalla",
+  "ok": true,
+  "detail": "appBrand@76 > uProf@309 > out@374 > 4Abiertos@195"
+ },
+ {
+  "sc": "10",
+  "name": "contraste WCAG AA (4.5:1) en portada claro",
+  "ok": true,
+  "detail": "{}"
+ },
+ {
+  "sc": "10",
+  "name": "contraste WCAG AA (4.5:1) en tickets claro",
+  "ok": true,
+  "detail": "{}"
+ },
+ {
+  "sc": "10",
+  "name": "contraste WCAG AA (4.5:1) en tickets oscuro",
+  "ok": true,
+  "detail": "{}"
+ },
+ {
+  "sc": "11",
+  "name": "Enter sobre la fila abre el detalle",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "Escape cierra el detalle",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "11",
+  "name": "Escape devuelve el foco a la fila de origen",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "Espacio sobre la fila abre el detalle",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "clic en el fondo (overlay) cierra el detalle",
+  "ok": true,
+  "detail": "{\"hash\":\"#/tickets\",\"land\":false,\"auth\":false,\"app\":true,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":8,\"text\":1435}"
+ },
+ {
+  "sc": "11",
+  "name": "KPI operable con Enter (filtra)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "logo operable con Enter -> portada",
+  "ok": true,
+  "detail": "{\"hash\":\"#/\",\"land\":true,\"auth\":false,\"app\":false,\"views\":[\"tickets\"],\"cur\":[\"tickets\"],\"dlg\":false,\"rows\":1,\"text\":1293}"
+ },
+ {
+  "sc": "11",
+  "name": "\"Ir al portal\" operable con Enter",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "menu operable con Enter (Mi perfil)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "Enter envia el formulario de perfil",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "Enter envia el formulario de nuevo ticket",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "Enter envia el formulario de acceso",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "Enter envia el formulario de registro",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "Enter envia el formulario de confirmacion",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "logo de acceso operable con Enter",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "movil: boton de menu operable con Enter (aria-expanded=true)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "movil: boton de menu cierra con Espacio",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "movil: Escape con el menu abierto",
+  "ok": true,
+  "info": true,
+  "detail": "aria-expanded=true"
+ },
+ {
+  "sc": "11",
+  "name": "sin excepciones JS",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "sc": "11",
+  "name": "0 peticiones externas (host != 127.0.0.1)",
+  "ok": true,
+  "detail": ""
+ }
+]

@@ -1,0 +1,68 @@
+################ 1. Contenedores: sin root, solo lectura, sin capacidades, con limites
+frontend-cf6d6fd74-bmfll                       uid=101 noRoot=True soloLectura=True allowPrivilegeEscalation=False caps_drop=['ALL'] limites={'cpu': '200m', 'memory': '96Mi'}
+frontend-cf6d6fd74-n8msc                       uid=101 noRoot=True soloLectura=True allowPrivilegeEscalation=False caps_drop=['ALL'] limites={'cpu': '200m', 'memory': '96Mi'}
+notifications-service-74b97fb684-xtk9m         uid=10001 noRoot=True soloLectura=True allowPrivilegeEscalation=False caps_drop=['ALL'] limites={'cpu': '200m', 'memory': '192Mi'}
+postgres-0                                     uid=70 noRoot=True soloLectura=None allowPrivilegeEscalation=False caps_drop=['ALL'] limites={'cpu': '500m', 'memory': '512Mi'}
+tickets-service-5c5884676-287tw                uid=10001 noRoot=True soloLectura=True allowPrivilegeEscalation=False caps_drop=['ALL'] limites={'cpu': '500m', 'memory': '384Mi'}
+tickets-service-5c5884676-xx9w2                uid=10001 noRoot=True soloLectura=True allowPrivilegeEscalation=False caps_drop=['ALL'] limites={'cpu': '500m', 'memory': '384Mi'}
+
+################ 2. RBAC: la API de tickets solo puede LEER su namespace
+puede get pods en mesa-ayuda: yes
+puede list deployments.apps en mesa-ayuda: yes
+puede list horizontalpodautoscalers.autoscaling en mesa-ayuda: yes
+puede get pods.metrics.k8s.io en mesa-ayuda: yes
+puede delete pods en mesa-ayuda: no   (esperado: no)
+puede create pods en mesa-ayuda: no   (esperado: no)
+puede get secrets en mesa-ayuda: no   (esperado: no)
+puede update deployments.apps en mesa-ayuda: no   (esperado: no)
+puede get pods en kube-system: no   (esperado: no)
+pods sin token de servicio montado: 4 de 6 (solo tickets-service lo necesita)
+
+################ 3. Politicas de red: todo denegado salvo el flujo necesario
+NAME                    POD-SELECTOR                AGE
+allow-dns               <none>                      4m24s
+default-deny-all        <none>                      4m24s
+frontend                app=frontend                4m24s
+notifications-service   app=notifications-service   4m24s
+postgres                app=postgres                4m24s
+tickets-service         app=tickets-service         4m24s
+
+--- Conexiones que DEBEN funcionar
+tickets-service -> postgres:5432            : CONECTA
+tickets-service -> AWS Cognito :443          : CONECTA
+notifications-service -> postgres:5432      : CONECTA
+--- Conexiones que DEBEN estar bloqueadas (BLOQUEADO = descartada, RECHAZADO = rechazada por la politica; ambas significan denegado)
+tickets-service -> frontend:8080            : RECHAZADO
+tickets-service -> internet :80 (solo 443)  : RECHAZADO
+notifications-service -> tickets-service    : RECHAZADO
+notifications-service -> frontend:8080      : RECHAZADO
+frontend -> postgres:5432                   : BLOQUEADO
+
+################ 4. Exposicion del servicio
+front en loopback 127.0.0.1:8080           : 200
+front en la IP de la LAN (esperado 000)     : 000
+puertos del host que escuchan en todas las interfaces:
+   0.0.0.0:22
+   *:10250
+   [::]:22
+   *:6443
+
+################ 5. Secretos (solo nombres de claves, nunca valores)
+['APP_URL', 'AWS_ACCESS_KEY_ID', 'AWS_REGION', 'AWS_SECRET_ACCESS_KEY', 'CLOUDFLARE_TUNNEL_TOKEN', 'COGNITO_APP_CLIENT_ID', 'COGNITO_USER_POOL_ID', 'DB_PASSWORD', 'SEND_EMAILS', 'SES_FROM_EMAIL', 'SNS_TOPIC_ARN', 'SQS_QUEUE_URL']
+
+################ 6. Autoescalado y disponibilidad
+NAME              REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+frontend          Deployment/frontend          cpu: 4%/60%   2         4         2          4m29s
+tickets-service   Deployment/tickets-service   cpu: 2%/60%   2         6         2          4m29s
+NAME              MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+frontend          1               N/A               1                     4m29s
+tickets-service   1               N/A               1                     4m29s
+
+################ 7. Uso de recursos
+NAME                                     CPU(cores)   MEMORY(bytes)   
+frontend-cf6d6fd74-bmfll                 2m           7Mi             
+frontend-cf6d6fd74-n8msc                 1m           7Mi             
+notifications-service-74b97fb684-xtk9m   1m           43Mi            
+postgres-0                               14m          33Mi            
+tickets-service-5c5884676-287tw          29m          52Mi            
+tickets-service-5c5884676-xx9w2          3m           52Mi            

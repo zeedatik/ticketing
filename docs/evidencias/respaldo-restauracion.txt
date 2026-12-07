@@ -1,0 +1,42 @@
+== validacion server-side (antes de aplicar)
+  persistentvolumeclaim/pg-backups unchanged (server dry run)
+  cronjob.batch/postgres-backup configured (server dry run)
+  job.batch/restore-test created (server dry run)
+  persistentvolumeclaim/pg-backups unchanged
+  cronjob.batch/postgres-backup configured
+== respaldo manual
+  job.batch/backup-manual condition met
+  respaldo creado: /backups/mesa-20261207-072354.sql.gz (1361 bytes)
+  total 12
+  -rw-rw-r--    1 postgres postgres      1361 Dec  7 07:19 mesa-20261207-071936.sql.gz
+  -rw-rw-r--    1 postgres postgres      1361 Dec  7 07:23 mesa-20261207-072336.sql.gz
+  -rw-r--r--    1 postgres postgres      1361 Dec  7 07:23 mesa-20261207-072354.sql.gz
+
+== restauracion real en base temporal
+  job.batch/restore-test condition met
+  respaldo a restaurar: /backups/mesa-20261207-072354.sql.gz (1361 bytes)
+  NOTICE:  database "restore_test" does not exist, skipping
+  tablas restauradas:
+  comments
+  notifications_log
+  tickets
+  users
+  filas por tabla (restauracion) frente a produccion:
+    users: restauradas=0  produccion_ahora=0
+    tickets: restauradas=0  produccion_ahora=0
+    comments: restauradas=0  produccion_ahora=0
+    notifications_log: restauradas=0  produccion_ahora=0
+  base temporal eliminada; restauracion OK
+
+== bases existentes tras la prueba (restore_test no debe aparecer)
+  mesa
+  postgres
+
+################ Restauracion de un respaldo CON datos (el de antes de migrar a Kubernetes)
+archivo: mesa-compose-20261207-070028.sql (7906 bytes)
+restaurado en base temporal restore_data
+  users: 2 filas
+  tickets: 2 filas
+  comments: 2 filas
+  notifications_log: 4 filas
+base temporal eliminada

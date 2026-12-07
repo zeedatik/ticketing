@@ -1,118 +1,182 @@
-# Mesa de Ayuda — MVP (Proyecto 9)
+# Mesa de Ayuda
 
-App de tickets con notificaciones. **Corre en tu servidor local** (Docker Compose) y usa AWS solo para
-**Cognito** (login/roles), **SNS + SQS** (cola de eventos) y **SES** (correo). Costo esperado ≈ USD 1/mes.
+Plataforma de gestión de incidentes y solicitudes de soporte (tickets) con notificaciones por correo.
+Proyecto integrador de Sistemas Distribuidos (ESCOM, IPN). Corre en **Kubernetes (k3s)** sobre un servidor
+propio y usa servicios gestionados de **AWS** para identidad (Cognito), mensajería (SNS y SQS) y correo (SES).
+
+## Arquitectura
 
 ```
-Navegador ─HTTPS─► Cloudflare Tunnel ─► nginx (frontend + /api) ─► tickets-service ─► PostgreSQL
-                                                                         │ publica evento
-                                                                         ▼
-                                            AWS: SNS ─► SQS (+DLQ) ─► notifications-service ─► SES ─► correo
-                                            AWS: Cognito (login, grupos requester / agent / admin)
+Navegador
+   | HTTPS (Cloudflare: TLS, HSTS, reglas de tasa)
+   v
+Cloudflare Tunnel (cloudflared en el host)
+   | http://localhost:8080  (solo loopback)
+   v
+Kubernetes (k3s, namespace mesa-ayuda)
+   frontend (nginx sin privilegios, HPA 2-4) ----> tickets-service (FastAPI, HPA 2-6) ----> PostgreSQL (StatefulSet + PVC)
+                                                         |  publica evento
+                                                         v
+   AWS:  SNS --> SQS (con DLQ) --> notifications-service (worker) --> SES --> correo
+   AWS:  Cognito (registro, login y grupos requester / agent / admin)
 ```
 
-## ⚠️ Recordatorios (léelos cada vez que vayas a tocar AWS)
-1. **No uses el usuario root para trabajar.** Entra una sola vez para crear un usuario IAM administrador con MFA y sal de root. La app NUNCA usa root.
-2. **Cero secretos en git, chats o capturas**: `.env` y llaves solo en el servidor.
-3. **SES está en sandbox**: solo envía a correos *verificados*. Verifica el correo remitente y los de tus pruebas/profesor.
-4. **Este MVP no enciende nada caro.** No actives `enable_eks`, `enable_nat_gateway` ni `enable_rds` hasta que toque esa fase (EKS ≈ USD 0.10/h, NAT ≈ 0.045/h; todo sale de los créditos).
-5. Revisa Billing → Credits y que el presupuesto/alertas existan (los crea Terraform).
-6. La cuenta debe seguir siendo cuenta independiente: **no la unas a una AWS Organization** (los créditos se pierden).
+| Componente | Tecnología | Función |
+|---|---|---|
+| frontend | nginx (imagen sin privilegios) | Sitio web, proxy de `/api`, CSP, HSTS, límites de tasa, lista de IPs bloqueadas |
+| tickets-service | FastAPI, PostgreSQL | API REST documentada (OpenAPI), roles, tickets, comentarios, perfil, panel de sistema |
+| notifications-service | Python, boto3 | Consume SQS, envía correo con SES, registra resultados de forma idempotente |
+| PostgreSQL | StatefulSet con volumen persistente | Datos de la aplicación |
+| AWS Cognito | Servicio gestionado | Registro, inicio de sesión y roles |
+| AWS SNS, SQS (DLQ) | Servicios gestionados | Desacoplan la API del envío de correo con reintentos |
+| AWS SES | Servicio gestionado | Correo desde un dominio propio con DKIM |
+| Terraform | Infraestructura como código | Cognito, SNS, SQS, SES, KMS, presupuesto, IAM de mínimo privilegio |
 
-## Qué se probó y qué NO
-- ✅ Probado aquí: la API completa (roles, permisos, validaciones, JWT de Cognito simulado), el flujo SNS → SQS → worker → SES (simulado con `moto`), idempotencia y reintentos hacia la DLQ, contra un PostgreSQL real. `python3 -m pytest tests -q`.
-- ⚠️ NO probado aquí (no hay Docker ni Terraform en mi entorno): `docker compose up` y `terraform apply`. Corre `terraform validate` y `terraform plan` y **lee el plan antes de aplicar**; si algo falla, pega el error (sin llaves) y se corrige.
-- ⚠️ El login real con Cognito y el envío real por SES solo se pueden comprobar en tu cuenta (paso 6).
+## Roles y funciones
+- **Solicitante:** crea tickets, ve solo los suyos y comenta.
+- **Agente:** ve todos los tickets, los asigna y cambia su estado.
+- **Administrador:** además gestiona roles de usuarios y consulta el panel **Sistema** (observabilidad).
 
----
+## Seguridad aplicada
+| Área | Medida |
+|---|---|
+| IAM | Usuario de la app con permisos mínimos y acotados por recurso. Envío de correo restringido a un remitente. Sin borrado de identidades. |
+| Red | Todo denegado por defecto (NetworkPolicy): frontend, API y base de datos solo se hablan entre sí por el puerto necesario. Egreso a AWS solo por 443. |
+| Exposición | Sin puertos publicados a la red. El front escucha solo en loopback y se publica por túnel de Cloudflare. El firewall del host solo permite SSH. |
+| Cifrado | HTTPS obligatorio con HSTS. Secretos de Kubernetes cifrados en reposo. Cola y temas con KMS. |
+| Secretos | Fuera del repositorio. Se cargan como Secret de Kubernetes y se inyectan por variable de entorno clave a clave. |
+| Contenedores | Sin root, sistema de archivos de solo lectura, sin capacidades, perfil seccomp, límites de CPU y memoria. |
+| Aplicación | Validación de JWT de Cognito (firma, emisor, audiencia, expiración), autorización por rol en el servidor, consultas parametrizadas, mensajes de error genéricos. |
+| Borde | CSP con hash del script, cabeceras de seguridad, límites de tasa por IP (más estrictos en login y registro), documentación de la API solo accesible localmente, bloqueo de IPs. |
+| Host | Autenticación SSH solo por llave, fail2ban, actualizaciones automáticas de seguridad. |
+| Costos | Alertas de presupuesto de AWS al 50, 80 y 100 por ciento del gasto real y al 100 por ciento del pronóstico. |
 
-## Paso 0 — Seguridad de la cuenta (≈ 10 min, dueño de la cuenta)
-1. Con root: activa **MFA** (Security credentials → Assign MFA device).
-2. Crea un usuario IAM (o IAM Identity Center) administrador **con MFA** para el trabajo diario y cierra sesión de root.
-3. Billing → *IAM user and role access to Billing* = activado.
+## Observabilidad
+El panel **Sistema** (solo administradores) muestra en tiempo real, con actualización cada 5 segundos:
+despliegues y réplicas, estado del autoescalado (HPA), pods con CPU, memoria y reinicios, tickets por estado
+y prioridad, notificaciones enviadas y fallidas, usuarios por rol y métricas de la instancia que responde.
+Los datos salen de la API de Kubernetes (con permisos de solo lectura limitados al namespace) y de la base de datos.
+Para ver el consumo desde la consola: `kubectl top pods -n mesa-ayuda`.
 
-## Paso 1 — Herramientas en tu Mac
-```bash
-brew install awscli terraform
-aws configure           # con el usuario IAM administrador (NO root). Región: us-east-1
-aws sts get-caller-identity   # debe mostrar tu usuario IAM, no "root"
-```
+## Despliegue reproducible
 
-## Paso 2 — Infraestructura base (cuesta ≈ 0; todo en `false`)
+### 1. Infraestructura en AWS
 ```bash
 cd infra/envs/dev
-cp terraform.tfvars.example terraform.tfvars
-# edita: owner, alert_emails, ses_verified_emails y ses_from_email (el remitente DEBE estar en ses_verified_emails)
-terraform init
-terraform validate
-terraform plan -out=tfplan      # revisa: no debe aparecer EKS, NAT ni RDS
+cp terraform.tfvars.example terraform.tfvars   # editar: owner, alert_emails, correos, dominio de SES
+terraform init && terraform validate
+terraform plan -out=tfplan                      # revisar el plan antes de aplicar
 terraform apply tfplan
-terraform output                # guarda estos valores para el .env
+terraform output
 ```
-Crea: presupuesto con alertas, VPC (sin NAT), KMS, parámetro SSM, CloudTrail, ECR, SNS/SQS/DLQ, SES (identidades), Cognito (3 grupos) y un **usuario IAM de permisos mínimos** `mesa-ayuda-dev-app-local`.
-(Se omite `bootstrap/`: para el MVP el estado de Terraform queda local. Si trabajan varios, hagan `bootstrap` y `backend.tf`.)
-
-## Paso 3 — Verificar correos en SES
-Llegarán correos de AWS a cada dirección de `ses_verified_emails`: **abre el enlace de cada uno**. Mientras estés en sandbox, solo esos correos recibirán notificaciones. Para salir de sandbox: SES → *Account dashboard* → *Request production access*.
-> Los correos de **verificación de cuenta de Cognito** (código al registrarse) no dependen de SES y llegan a cualquier correo (límite diario del remitente por defecto de Cognito).
-
-## Paso 4 — Llave de acceso de la app (solo la app, mínimo privilegio)
+Después de aplicar, publicar en el DNS los tres registros CNAME de `ses_dkim_tokens` para verificar el dominio de correo.
+Crear la llave de acceso de la app y guardarla solo en el `.env` del servidor:
 ```bash
-aws iam create-access-key --user-name mesa-ayuda-dev-app-local
+aws iam create-access-key --user-name <usuario-app-de-terraform-output>
 ```
-Copia `AccessKeyId` y `SecretAccessKey` **directo al `.env` del servidor** (paso 5). No las pegues en chats ni en git.
+Generar el `.env` con `scripts/make-env.sh` (plantilla en `.env.example`). El archivo nunca se versiona.
 
-## Paso 5 — Desplegar en tu servidor
+### 2. Kubernetes (k3s) en el servidor
 ```bash
-# En tu Mac: copia el proyecto al servidor (sin .env ni estado de terraform)
-rsync -av --exclude '.env' --exclude '.terraform' --exclude '*.tfstate*' ./ usuario@servidor:~/mesa-ayuda/
-ssh usuario@servidor
-cd ~/mesa-ayuda
-cp .env.example .env && nano .env     # llena los valores de `terraform output` y la llave del paso 4
-docker compose up -d --build
-docker compose ps                     # todo "healthy/running"
-docker compose logs -f notifications-service   # debe decir "Worker listo"
-curl -s localhost:8080/healthz        # {"status":"ok"}
+sudo bash scripts/install-k3s.sh     # instala k3s con la configuración endurecida
+bash scripts/k8s-deploy.sh           # construye imágenes, crea el Secret y aplica k8s/
+kubectl -n mesa-ayuda get pods,hpa
 ```
-Primera prueba **sin correo real**: pon `SEND_EMAILS=false` en `.env` y `docker compose up -d`; los envíos se ven en el log como `[SIMULADO]`. Luego cambia a `true`.
+`install-k3s.sh` desactiva Traefik y servicelb, limita los NodePort a loopback, activa el cifrado de secretos y
+levanta un registro de imágenes local solo en `127.0.0.1:5000`.
 
-## Paso 6 — Exponer a internet (Cloudflare Tunnel)
-- **Rápido (URL temporal):** `cloudflared tunnel --url http://localhost:8080` → te da una URL `https://xxxx.trycloudflare.com`.
-- **Estable (con dominio en Cloudflare):** Zero Trust → Networks → Tunnels → crea túnel → copia el *token* a `CLOUDFLARE_TUNNEL_TOKEN` del `.env` → *Public hostname* apuntando a `http://frontend:80` → `docker compose --profile tunnel up -d`.
-- Pon la URL en `APP_URL` (sale en los correos). Opcional: protege con **Cloudflare Access** mientras sea demo.
-- No abras puertos del router; la BD no se publica (no tiene `ports`).
+### 3. Publicación con Cloudflare Tunnel
+En Zero Trust, dentro del túnel, crear una aplicación publicada que apunte a `http://localhost:8080`.
+Activar Always Use HTTPS, HSTS y Bot Fight Mode en el dominio. El tramo final hacia nginx es loopback dentro del mismo servidor.
 
-## Paso 7 — Primer administrador y roles
-1. Abre la URL → **Crear cuenta** → confirma con el código que llega por correo → entra.
-2. Hazte admin (una sola vez, con tu usuario IAM administrador):
+### 4. Primer administrador
+Registrarse en la aplicación y confirmar el correo. Después, con un usuario administrador de AWS:
 ```bash
-aws cognito-idp admin-add-user-to-group --user-pool-id <user_pool_id> --username tu@correo.com --group-name admin
+aws cognito-idp admin-add-user-to-group --user-pool-id <user_pool_id> --username <correo> --group-name admin
 ```
-3. Cierra sesión y entra de nuevo (el rol viaja en el token).
-4. Para promover a otros: `/api/docs` → `PUT /api/v1/users/{id}/role` (solo admin) con `{"role":"agent"}`. El usuario debe volver a iniciar sesión.
+Cerrar sesión y volver a entrar, porque el rol viaja en el token.
 
-## Paso 8 — Prueba de humo (checklist del MVP)
-- [ ] Usuario A crea un ticket → el staff (agentes/admin) recibe correo "Nuevo ticket".
-- [ ] Agente se asigna y cambia el estado → A recibe correos.
-- [ ] Comentario → le llega a la otra parte (no al autor).
-- [ ] A no puede ver tickets de otros ni cambiar estados (403/404).
-- [ ] `/api/docs` muestra el OpenAPI.
-- [ ] Un correo no verificado en SES queda `FAILED` en `notifications_log` y el mensaje termina en la DLQ tras 3 intentos:
-  `docker compose exec db psql -U mesa -c "select event_type,recipient,status,error from notifications_log order by sent_at desc limit 10;"`
+### Correos
+SES inicia en modo sandbox y solo envía a direcciones verificadas. La aplicación solicita la verificación del
+correo de cada usuario cuando confirma su cuenta, y el usuario debe abrir el enlace que envía AWS.
 
-## Limitaciones conocidas (honestas)
-- El token dura 1 h y no hay refresco: al expirar, vuelve a iniciar sesión.
-- Sin rate limiting ni WAF (Cloudflare ayuda); sin adjuntos; sin particionado de tablas (F3).
-- Kubernetes/EKS, RDS, observabilidad con alarmas y prueba de carga **no están en este MVP**: ya están en `infra/` (módulos `eks`, `data`) para las siguientes fases. El curso pide Kubernetes en la nube; **confirma con el profesor** si el MVP en servidor propio cuenta como avance parcial.
+## Pruebas
 
-## Apagar / limpiar
-`docker compose down` (conserva datos) · `docker compose down -v` (borra la BD) · `terraform destroy` en `infra/envs/dev` (borra todo lo de AWS; antes `aws iam delete-access-key` de la llave de la app).
+### Automáticas
+```bash
+python3 -m pytest tests -q
+```
+Cubren la API (roles, permisos, validaciones), la validación de JWT, el flujo SNS, SQS, worker y SES con `moto`,
+la idempotencia y los reintentos hacia la DLQ, el perfil, la verificación de correos y el panel de sistema.
+Se ejecutan contra un PostgreSQL real.
 
-## Problemas comunes
-| Síntoma | Causa probable |
+### Web (navegador real)
+`tests/web/webtest.mjs` ejecuta 11 escenarios con Chromium headless (Playwright) contra el front desplegado, con la API
+simulada: portada, navegacion, sesion persistente, historial del navegador, roles, panel Sistema, seguridad (XSS, CSP),
+responsive, accesibilidad y teclado. Resultado actual: 230 comprobaciones correctas y 0 fallas
+(`docs/evidencias/web-resultado-final.txt`, capturas en `docs/evidencias/web/`). Instrucciones en `tests/web/README.md`.
+
+### Carga y autoescalado
+Se ejecuta desde el servidor con una cuenta de prueba:
+```bash
+export EMAIL=<cuenta-de-prueba> PASSWORD=<su-contraseña>
+docker run --rm -i --network host -e EMAIL -e PASSWORD grafana/k6 run - < k8s/loadtest/k6.js
+kubectl -n mesa-ayuda get hpa -w        # en otra terminal: se ve cómo suben las réplicas
+```
+La prueba usa IPs distintas por usuario virtual para simular clientes diferentes frente al límite de tasa por IP.
+Sin cuenta de prueba, las peticiones a la API reciben 401, pero recorren nginx, el servicio y la validación del JWT, lo que
+basta para cargar la CPU. Resultado medido: 184 485 peticiones a unas 878 por segundo, 0 por ciento de errores y latencia p95 de
+182 ms (objetivo: 800 ms); el API escaló de 2 a 6 réplicas y el front de 2 a 4 (`docs/evidencias/carga-autoescalado.txt`).
+
+### Recuperación ante fallas (failover)
+```bash
+kubectl -n mesa-ayuda get pods -l app=tickets-service -w     # terminal 1
+kubectl -n mesa-ayuda delete pod -l app=tickets-service --wait=false   # terminal 2
+```
+El servicio sigue respondiendo porque hay al menos dos réplicas y un PodDisruptionBudget; Kubernetes recrea los pods eliminados.
+Resultado medido: eliminando un pod del API y uno del front con el sitio bajo medición, 200 de 200 pares de peticiones
+respondieron 200 y los pods se recrearon en unos 6 segundos (`docs/evidencias/failover.txt`).
+
+## Operación
+- **Bloquear una IP:** agregarla a `frontend/blocklist.conf` y ejecutar `bash scripts/k8s-deploy.sh --restart`.
+- **Actualizar la aplicación:** `bash scripts/k8s-deploy.sh --restart`.
+- **Acceso SSH restringido:** `scripts/harden-host.sh` (fail2ban, endurecimiento de SSH y reglas de firewall por IP).
+- **Respaldos de la base de datos:** un CronJob (`k8s/60-backup.yaml`) hace un `pg_dump` comprimido todos los dias a las 3:00,
+  con retencion de 7 dias en un volumen propio. Respaldo manual: `kubectl -n mesa-ayuda create job backup-manual --from=cronjob/postgres-backup`.
+- **Probar una restauracion** (en una base temporal que se elimina sola): `kubectl apply -f k8s/ops/restore-test-job.yaml` y
+  `kubectl -n mesa-ayuda logs job/restore-test`. Evidencia en `docs/evidencias/respaldo-restauracion.txt`.
+- **Evidencia de seguridad de Kubernetes:** `bash scripts/verify-security.sh` (contenedores, RBAC, politicas de red con pruebas de conexion).
+
+## Costos
+Servicios en AWS dentro de capas gratuitas o con costo de centavos al mes. Los componentes costosos de Terraform
+(EKS, NAT, RDS) están apagados por banderas `enable_*` y no se usan.
+
+| Concepto | Costo estimado |
 |---|---|
-| Login: `NotAuthorized` / `User is not confirmed` | Falta confirmar con el código del correo |
-| 401 "Token invalido" | `COGNITO_USER_POOL_ID` / `COGNITO_APP_CLIENT_ID` / `AWS_REGION` mal en `.env` |
-| Tickets se crean pero no llegan correos | Remitente o destinatario sin verificar en SES; revisa `notifications_log` y la DLQ |
-| `AccessDenied` en logs | La llave del `.env` no es la del usuario `mesa-ayuda-dev-app-local` |
-| Cambié el rol en Cognito y sigue igual | Cierra sesión y vuelve a entrar |
+| Cognito, SNS, SQS | Capa gratuita para este volumen |
+| SES | 0.10 USD por mil correos (límite del sandbox: 200 por día) |
+| KMS | Aproximadamente 1 USD al mes por llave |
+| CloudTrail y S3 | Centavos al mes |
+| Presupuesto de AWS | Alertas incluidas |
+| Dominio | Aproximadamente 14 USD al año |
+| Cloudflare (DNS, túnel, TLS) | Plan gratuito |
+| Servidor | Hardware propio, solo consumo eléctrico |
+
+Para comparar, un despliegue equivalente en EKS costaría del orden de 100 a 200 USD al mes. Verificar cifras actuales en la calculadora de precios de AWS.
+
+## Estructura del repositorio
+```
+infra/       Terraform (módulos de red, seguridad, datos, ECR, EKS opcional, Cognito, mensajería, presupuesto, IAM)
+k8s/         Manifiestos de Kubernetes, políticas de red y prueba de carga
+services/    tickets-service y notifications-service
+frontend/    Sitio web, configuración de nginx y lista de IPs bloqueadas
+scripts/     Instalación de k3s, despliegue, endurecimiento del host y generación del .env
+tests/       Pruebas automáticas
+```
+
+## Limitaciones conocidas
+- El token de sesión dura una hora y no hay refresco automático: al expirar, hay que iniciar sesión de nuevo.
+- Un solo nodo: la alta disponibilidad se demuestra a nivel de pods, no de máquina.
+- Sin adjuntos en los tickets y sin particionado de tablas.
+- SES en sandbox: las notificaciones solo llegan a direcciones verificadas.
+- Los contadores del panel Sistema para cada instancia son por proceso.
