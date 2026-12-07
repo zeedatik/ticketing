@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa de Ayuda</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f3f4f6;--card:#fff;--bd:#d6dae0;--bd2:#e5e8ec;--tx:#1f2933;--mut:#5f6b7a;--pri:#1f5a8f;--pri-h:#184a76;--priTx:#fff;
+    --top:#1f2933;--topTx:#eef1f5;--topMut:#aab4c0;--side:#fff;--sideTx:#3b4654;--sideAct:#eef2f7;--row:#f1f4f8;--head:#eceff3;--inp:#fff;
+    --danger:#b02a1e;--ok:#1f6b3a;--ring:#1f5a8f;
+    --s-OPEN-bg:#e1ebf6;--s-OPEN-tx:#1b4a77;
+    --s-IN_PROGRESS-bg:#ebe7f4;--s-IN_PROGRESS-tx:#483a78;
+    --s-RESOLVED-bg:#e0efe5;--s-RESOLVED-tx:#1f5a35;
+    --s-CLOSED-bg:#e8eaed;--s-CLOSED-tx:#444c57;
+    --s-REOPENED-bg:#f7eada;--s-REOPENED-tx:#7a4510;
+    --p-URGENT-bg:#f5dfdc;--p-URGENT-tx:#8a1f17;
+    --p-HIGH-bg:#f7e8d6;--p-HIGH-tx:#74410f;
+    --p-MEDIUM-bg:#f4eed0;--p-MEDIUM-tx:#5e4c0a;
+    --p-LOW-bg:#e8eaed;--p-LOW-tx:#444c57;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      color-scheme:dark;
+      --bg:#17191d;--card:#1f2227;--bd:#33383f;--bd2:#2a2e34;--tx:#e3e6ea;--mut:#9aa3ae;--pri:#7fb0e0;--pri-h:#9bc3ea;--priTx:#10151b;
+      --top:#111316;--topTx:#e3e6ea;--topMut:#9aa3ae;--side:#1b1e22;--sideTx:#b7bfc9;--sideAct:#272b31;--row:#262a30;--head:#272b31;--inp:#16181c;
+      --danger:#f0948b;--ok:#7cc79a;--ring:#7fb0e0;
+      --s-OPEN-bg:#243648;--s-OPEN-tx:#bcd5ee;
+      --s-IN_PROGRESS-bg:#302c44;--s-IN_PROGRESS-tx:#cfc8ea;
+      --s-RESOLVED-bg:#23382b;--s-RESOLVED-tx:#b3dcc2;
+      --s-CLOSED-bg:#2e3238;--s-CLOSED-tx:#bcc3cc;
+      --s-REOPENED-bg:#40301f;--s-REOPENED-tx:#efcfa8;
+      --p-URGENT-bg:#472826;--p-URGENT-tx:#f2bdb7;
+      --p-HIGH-bg:#41301f;--p-HIGH-tx:#ecc9a0;
+      --p-MEDIUM-bg:#3d3820;--p-MEDIUM-tx:#e6d98f;
+      --p-LOW-bg:#2e3238;--p-LOW-tx:#bcc3cc;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--tx)}
+  :focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+  .hide{display:none!important}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .mut{color:var(--mut)}
+  svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* controles */
+  input,select,textarea,button{font:inherit;color:inherit}
+  input[type=text],input[type=email],input[type=password],input[type=search],select,textarea{
+    width:100%;height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:4px;background:var(--inp);color:var(--tx)}
+  select{padding-right:6px}
+  textarea{height:auto;min-height:88px;padding:8px 10px;resize:vertical}
+  input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--ring);box-shadow:0 0 0 2px var(--ring)}
+  input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger)}
+  label,.fl{display:block;margin:12px 0 4px;font-size:12px;font-weight:600;color:var(--mut)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 14px;border-radius:4px;border:1px solid var(--pri);background:var(--pri);color:var(--priTx);font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:var(--pri-h);border-color:var(--pri-h)}
+  .btn.sec{background:var(--card);color:var(--tx);border-color:var(--bd)}
+  .btn.sec:hover{background:var(--row)}
+  .btn.ico{padding:0;width:32px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .ferr{color:var(--danger);font-size:12px;margin:4px 0 0}
+  .ferr:empty{display:none}
+  .msg{margin:10px 0 0;font-size:13px}.msg.err{color:var(--danger)}.msg.ok{color:var(--ok)}
+  .msg:empty{display:none}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:0}
+
+  /* barra superior */
+  .top{position:fixed;inset:0 0 auto 0;height:48px;background:var(--top);color:var(--topTx);display:flex;align-items:center;gap:12px;padding:0 16px;z-index:20}
+  .top :focus-visible{outline-color:#fff}
+  .top .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}
+  .top .logo{display:grid;place-items:center;color:var(--topTx)}
+  .top .search{flex:1;max-width:440px;margin:0 auto 0 24px;position:relative}
+  .top .search input{height:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;padding-left:32px}
+  .top .search input:focus-visible{border-color:#fff;box-shadow:none}
+  .top .search input::placeholder{color:var(--topMut)}
+  .top .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--topMut);pointer-events:none}
+  .top .user{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .avatar{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;font-weight:600;font-size:12px}
+  .top .btn.sec{height:30px;background:transparent;color:var(--topTx);border-color:rgba(255,255,255,.3)}
+  .top .btn.sec:hover{background:rgba(255,255,255,.1)}
+  .top .menu{display:none;background:none;border:0;color:var(--topTx);padding:6px;cursor:pointer;border-radius:4px}
+  .uinfo{line-height:1.2;text-align:right}.uinfo small{display:block;color:var(--topMut);font-size:11px}
+
+  /* estructura */
+  .shell{display:flex;padding-top:48px;min-height:100%}
+  .side{width:200px;flex:none;background:var(--side);border-right:1px solid var(--bd);padding:12px 0;position:fixed;top:48px;bottom:0;left:0;overflow:auto;z-index:15}
+  .side h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:4px 16px 6px;font-weight:600}
+  .side button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;border-left:3px solid transparent;color:var(--sideTx);padding:8px 16px 8px 13px;cursor:pointer;text-align:left;font-weight:500}
+  .side button:hover{background:var(--sideAct)}
+  .side button[aria-current=page]{background:var(--sideAct);color:var(--pri);border-left-color:var(--pri);font-weight:600}
+  .side button:focus-visible{outline-offset:-2px}
+  main{margin-left:200px;flex:1;min-width:0;padding:16px 24px 32px;max-width:1280px}
+  .scrim{display:none}
+  .crumbs{font-size:12px;color:var(--mut);margin:0 0 2px}
+  .view h1{font-size:19px;font-weight:600;margin:0 0 16px;line-height:1.3}
+
+  /* contenedores */
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:16px;margin-bottom:16px}
+  .ban{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px;padding:8px 12px;border:1px solid var(--bd);border-left:3px solid #b7791f;border-radius:4px;background:var(--card)}
+  .ban .grow{flex:1 1 280px}
+  .kpis{display:flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:4px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+  .kpi{flex:1 1 140px;display:flex;align-items:baseline;gap:8px;background:none;border:0;border-right:1px solid var(--bd2);padding:10px 16px;cursor:pointer;text-align:left;border-radius:0}
+  .kpi:last-child{border-right:0}
+  .kpi:hover{background:var(--row)}
+  .kpi:focus-visible{outline-offset:-2px}
+  .kpi .n{font-size:20px;font-weight:600;line-height:1.2;color:var(--k,var(--tx))}
+  .kpi .l{color:var(--mut);font-size:12px;font-weight:500}
+
+  /* lista */
+  .list{background:var(--card);border:1px solid var(--bd);border-radius:4px}
+  .filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:10px 12px;border-bottom:1px solid var(--bd)}
+  .filters>div{min-width:130px}.filters label{margin:0 0 3px}
+  .filters .grow{min-width:200px}
+  .chk{display:flex;align-items:center;gap:6px;font-weight:500;font-size:13px;margin:0;height:34px;color:var(--tx)}
+  .chk input{width:auto;height:auto;margin:0}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;background:var(--card);font-variant-numeric:tabular-nums}
+  th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--bd2);white-space:nowrap;vertical-align:middle}
+  td.ttl{white-space:normal;min-width:220px;max-width:420px;overflow-wrap:anywhere}
+  th{font-size:12px;font-weight:600;color:var(--mut);background:var(--head);border-bottom:1px solid var(--bd);position:sticky;top:0}
+  tbody tr{cursor:pointer}tbody tr:hover{background:var(--row)}
+  tbody tr:focus-visible{outline-offset:-2px}
+  tbody tr:last-child td{border-bottom:0}
+  .sid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--pri)}
+  tbody .sid{text-decoration:none}
+  tbody tr:hover .sid{text-decoration:underline}
+  .cnt{margin:0;padding:8px 12px;font-size:12px;color:var(--mut);border-top:1px solid var(--bd)}
+  .badge{display:inline-block;padding:1px 8px;border-radius:3px;font-size:11px;font-weight:600;line-height:1.6;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  .st-OPEN{background:var(--s-OPEN-bg);color:var(--s-OPEN-tx)}
+  .st-IN_PROGRESS{background:var(--s-IN_PROGRESS-bg);color:var(--s-IN_PROGRESS-tx)}
+  .st-RESOLVED{background:var(--s-RESOLVED-bg);color:var(--s-RESOLVED-tx)}
+  .st-CLOSED{background:var(--s-CLOSED-bg);color:var(--s-CLOSED-tx)}
+  .st-REOPENED{background:var(--s-REOPENED-bg);color:var(--s-REOPENED-tx)}
+  .pr-URGENT{background:var(--p-URGENT-bg);color:var(--p-URGENT-tx)}
+  .pr-HIGH{background:var(--p-HIGH-bg);color:var(--p-HIGH-tx)}
+  .pr-MEDIUM{background:var(--p-MEDIUM-bg);color:var(--p-MEDIUM-tx)}
+  .pr-LOW{background:var(--p-LOW-bg);color:var(--p-LOW-tx)}
+  .empty{text-align:center;padding:32px 16px;color:var(--mut);white-space:normal}
+  .empty svg.i{width:32px;height:32px;stroke-width:1.5;margin:0 auto 8px;display:block}
+  .empty h3{margin:0 0 2px;font-size:14px;font-weight:600;color:var(--tx)}
+  .skel{height:12px;border-radius:2px;background:var(--bd);opacity:.6}
+
+  /* acceso */
+  #auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--bg)}
+  #auth .box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:24px}
+  #auth .brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;margin-bottom:16px}
+  #auth .brand .logo{display:grid;place-items:center;color:var(--pri)}
+  .tabs{display:flex;border-bottom:1px solid var(--bd);margin-bottom:4px}
+  .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px;font-weight:600;color:var(--mut);cursor:pointer}
+  .tabs button[aria-selected=true]{color:var(--pri);border-bottom-color:var(--pri)}
+  .tabs button:focus-visible{outline-offset:-2px}
+  #auth form .btn{width:100%;margin-top:16px;height:34px}
+
+  /* detalle (formulario de registro) */
+  .overlay{position:fixed;inset:0;background:rgba(17,19,22,.5);z-index:40;display:flex;justify-content:flex-end}
+  .panel{width:min(760px,100%);height:100%;background:var(--bg);overflow:auto;border-left:1px solid var(--bd);display:flex;flex-direction:column}
+  .panel header{display:flex;gap:12px;align-items:flex-start;padding:12px 20px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--card);z-index:1}
+  .panel header h2{margin:0;font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+  .hacts{display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end}
+  .panel .body{padding:16px 20px 32px}
+  .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:4px 16px 16px}
+  .fv{min-height:34px;display:flex;align-items:center;overflow-wrap:anywhere}
+  .panel h3.sec{font-size:13px;font-weight:600;margin:20px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+  .desc{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:10px 12px}
+  .timeline{list-style:none;margin:0;padding:0}
+  .timeline li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd2)}
+  .timeline li:last-child{border-bottom:0}
+  .av{width:28px;height:28px;border-radius:50%;background:var(--head);border:1px solid var(--bd);color:var(--mut);display:grid;place-items:center;font-weight:600;font-size:11px;flex:none}
+  .cbody{min-width:0;flex:1}
+  .timeline .who{font-weight:600}.timeline .when{color:var(--mut);font-size:12px;margin-left:8px}
+  .timeline .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+  .cform{margin-top:8px;background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:4px 12px 12px}
+
+  /* perfil */
+  input[type=text][readonly],input[type=email][readonly],input:disabled,select:disabled{background:var(--head);color:var(--mut);cursor:not-allowed}
+  .uclick{display:flex;align-items:center;gap:8px;background:none;border:0;color:inherit;cursor:pointer;padding:2px 4px;border-radius:4px}
+  .uclick:hover{background:rgba(255,255,255,.1)}
+  .hint{margin:4px 0 0;font-size:12px;color:var(--mut)}
+  .fcard{max-width:640px}
+
+  /* usuarios */
+  .roles select{width:auto;min-width:130px}
+
+  /* avisos */
+  #toasts{position:fixed;right:16px;bottom:16px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 32px)}
+  .toast{background:#262b31;color:#f1f3f5;border:1px solid #3a4048;border-left:3px solid #8a96a6;border-radius:4px;padding:8px 12px;display:flex;gap:10px;align-items:flex-start;max-width:380px;overflow-wrap:anywhere}
+  .toast.ok{border-left-color:#5aa779}.toast.err{border-left-color:#d4695d}
+  .toast button{background:none;border:0;color:#f1f3f5;cursor:pointer;line-height:1;padding:2px;border-radius:3px;display:grid;place-items:center}
+  .toast button:focus-visible{outline-color:#fff}
+
+  @media (max-width:900px){.fgrid{grid-template-columns:1fr}}
+  @media (max-width:760px){
+    .top .menu{display:block}.top .search{display:none}.uinfo{display:none}.top .brand span.t{display:none}
+    .top .search+.user{margin-left:auto}
+    .side{transform:translateX(-100%);transition:transform .2s;width:240px}
+    body.nav-open .side{transform:none}
+    body.nav-open .scrim{display:block;position:fixed;inset:48px 0 0 0;background:rgba(17,19,22,.5);z-index:14}
+    main{margin-left:0;padding:12px}
+    .kpi{flex-basis:50%}
+    .panel header{flex-wrap:wrap}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ ACCESO ============ -->
+<section id="auth" aria-label="Acceso">
+  <div class="box">
+    <div class="brand"><span class="logo" aria-hidden="true">
+      <svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg></span>Mesa de Ayuda</div>
+    <div class="tabs" role="tablist" aria-label="Acceso">
+      <button type="button" role="tab" id="tLogin" aria-selected="true" aria-controls="fLogin">Entrar</button>
+      <button type="button" role="tab" id="tSign" aria-selected="false" aria-controls="fSign">Crear cuenta</button>
+    </div>
+    <form id="fLogin" role="tabpanel" aria-labelledby="tLogin" novalidate>
+      <label for="lE">Correo</label><input type="email" id="lE" autocomplete="username" required>
+      <p class="ferr" id="lEe"></p>
+      <label for="lP">Contraseña</label><input type="password" id="lP" autocomplete="current-password" required>
+      <p class="ferr" id="lPe"></p>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+    <form id="fSign" class="hide" role="tabpanel" aria-labelledby="tSign" novalidate>
+      <label for="sN">Nombre</label><input type="text" id="sN" autocomplete="name" maxlength="100" required>
+      <p class="ferr" id="sNe"></p>
+      <label for="sE">Correo</label><input type="email" id="sE" autocomplete="email" required>
+      <p class="ferr" id="sEe"></p>
+      <label for="sP">Contraseña</label><input type="password" id="sP" autocomplete="new-password" minlength="8" required aria-describedby="sPh">
+      <p class="hint" id="sPh">Mínimo 8 caracteres, con mayúscula, minúscula y número.</p>
+      <p class="ferr" id="sPe"></p>
+      <button class="btn" type="submit">Crear cuenta</button>
+    </form>
+    <form id="fConf" class="hide" novalidate>
+      <p class="mut">Te enviamos un código por correo. Escríbelo para activar tu cuenta.</p>
+      <label for="cC">Código de verificación</label><input type="text" id="cC" autocomplete="one-time-code" inputmode="numeric" required>
+      <p class="ferr" id="cCe"></p>
+      <button class="btn" type="submit">Confirmar</button>
+    </form>
+    <p id="aMsg" class="msg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ============ APLICACION ============ -->
+<div id="app" class="hide">
+  <header class="top">
+    <button type="button" class="menu" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="side">
+      <svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div class="brand"><span class="logo" aria-hidden="true">
+      <svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg></span><span class="t">Mesa de Ayuda</span></div>
+    <div class="search" role="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <label for="gSearch" class="sr">Buscar tickets</label>
+      <input type="search" id="gSearch" placeholder="Buscar tickets por título, persona o ID" autocomplete="off">
+    </div>
+    <div class="user">
+      <button type="button" class="uclick" id="uProf" aria-label="Abrir Mi perfil">
+        <span class="uinfo"><span id="uName"></span><small id="uRole"></small></span>
+        <span class="avatar" id="uAv" aria-hidden="true"></span></button>
+      <button type="button" class="btn sec" id="out">Salir</button>
+    </div>
+  </header>
+  <div class="shell">
+    <nav class="side" id="side" aria-label="Navegación principal">
+      <h2>Servicio</h2>
+      <button type="button" data-view="tickets" aria-current="page">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Tickets</button>
+      <button type="button" data-view="new">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo ticket</button>
+      <button type="button" data-view="profile">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>Mi perfil</button>
+      <div id="adminNav" class="hide">
+        <h2 style="margin-top:16px">Administración</h2>
+        <button type="button" data-view="users">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M17 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg>Usuarios</button>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim"></div>
+    <main id="main" tabindex="-1">
+      <div id="nBan" class="ban hide" role="status" aria-live="polite">
+        <span id="nBanT" class="grow"></span>
+        <button type="button" class="btn sec" id="nBanB"></button>
+      </div>
+
+      <section class="view" id="v-tickets" aria-labelledby="h-tickets">
+        <div class="crumbs">Servicio / Tickets</div>
+        <h1 id="h-tickets">Tickets</h1>
+        <div class="kpis" id="kpis" role="group" aria-label="Resumen de tickets"></div>
+        <div class="list">
+          <div class="filters">
+            <div><label for="fS">Estado</label>
+              <select id="fS"><option value="">Todos</option><option value="OPEN">Abierto</option><option value="IN_PROGRESS">En progreso</option><option value="RESOLVED">Resuelto</option><option value="CLOSED">Cerrado</option><option value="REOPENED">Reabierto</option></select></div>
+            <div><label for="fP">Prioridad</label>
+              <select id="fP"><option value="">Todas</option><option value="URGENT">Urgente</option><option value="HIGH">Alta</option><option value="MEDIUM">Media</option><option value="LOW">Baja</option></select></div>
+            <div class="grow"><label for="fQ">Buscar</label><input type="search" id="fQ" placeholder="Título, solicitante, asignado o ID" autocomplete="off"></div>
+            <label id="mineL" class="chk hide"><input type="checkbox" id="mine"> Solo asignados a mí</label>
+            <button type="button" class="btn sec" id="rf">Actualizar</button>
+          </div>
+          <div class="tw"><table>
+            <caption class="sr">Lista de tickets</caption>
+            <thead><tr><th scope="col">Número</th><th scope="col">Título</th><th scope="col">Estado</th><th scope="col">Prioridad</th><th scope="col">Solicitante</th><th scope="col">Asignado</th><th scope="col">Actualizado</th></tr></thead>
+            <tbody id="tb"></tbody></table></div>
+          <p class="cnt" id="cnt" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="view hide" id="v-new" aria-labelledby="h-new">
+        <div class="crumbs">Servicio / Tickets / Nuevo</div>
+        <h1 id="h-new">Nuevo ticket</h1>
+        <form id="fNew" class="card fcard" novalidate>
+          <label for="nT" style="margin-top:0">Título</label>
+          <input type="text" id="nT" maxlength="200" required aria-describedby="nTe">
+          <p class="ferr" id="nTe"></p>
+          <label for="nP">Prioridad</label>
+          <select id="nP"><option value="LOW">Baja</option><option value="MEDIUM" selected>Media</option><option value="HIGH">Alta</option><option value="URGENT">Urgente</option></select>
+          <label for="nD">Descripción</label>
+          <textarea id="nD" maxlength="5000" placeholder="Describe el problema: qué pasó, desde cuándo y qué esperabas." aria-describedby="nDe"></textarea>
+          <p class="ferr" id="nDe"></p>
+          <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="nBtn">Crear ticket</button>
+            <button class="btn sec" type="button" id="nCancel">Cancelar</button></div>
+        </form>
+      </section>
+
+      <section class="view hide" id="v-profile" aria-labelledby="h-profile">
+        <div class="crumbs">Cuenta / Mi perfil</div>
+        <h1 id="h-profile">Mi perfil</h1>
+        <form id="fProf" class="card fcard" novalidate>
+          <label for="pE" style="margin-top:0">Correo</label>
+          <input type="email" id="pE" readonly aria-readonly="true" aria-describedby="pEh">
+          <p class="hint" id="pEh">El correo no se puede cambiar.</p>
+          <p id="pNot" role="status" style="margin:12px 0 0">Avisos por correo: <strong id="pNotV">Comprobando…</strong></p>
+          <label for="pR">Rol</label>
+          <input type="text" id="pR" readonly aria-readonly="true">
+          <label for="pN">Nombre</label>
+          <input type="text" id="pN" maxlength="80" autocomplete="name" required aria-describedby="pNe">
+          <p class="ferr" id="pNe"></p>
+          <label for="pT">Teléfono (opcional)</label>
+          <input type="text" id="pT" maxlength="30" autocomplete="tel" inputmode="tel" aria-describedby="pTe">
+          <p class="ferr" id="pTe"></p>
+          <label for="pD">Departamento (opcional)</label>
+          <input type="text" id="pD" maxlength="80" autocomplete="organization-title" aria-describedby="pDe">
+          <p class="ferr" id="pDe"></p>
+          <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="pBtn">Guardar</button></div>
+        </form>
+      </section>
+
+      <section class="view hide" id="v-users" aria-labelledby="h-users">
+        <div class="crumbs">Administración / Usuarios</div>
+        <h1 id="h-users">Usuarios</h1>
+        <div class="list">
+          <div class="tw"><table class="roles">
+            <caption class="sr">Usuarios y roles</caption>
+            <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Rol</th></tr></thead>
+            <tbody id="ub"></tbody></table></div>
+          <p class="cnt" id="ucnt" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toasts" role="region" aria-label="Notificaciones" aria-live="polite"></div>
+<div id="dlgRoot"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const STATUS={OPEN:'Abierto',IN_PROGRESS:'En progreso',RESOLVED:'Resuelto',CLOSED:'Cerrado',REOPENED:'Reabierto'};
+const PRIO={URGENT:'Urgente',HIGH:'Alta',MEDIUM:'Media',LOW:'Baja'};
+const ROLES={requester:'Solicitante',agent:'Agente',admin:'Administrador'};
+
+/* Crea elementos sin innerHTML: todo texto entra como nodo de texto. */
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in (props||{})){
+    const v=props[k];if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='text')e.textContent=v;
+    else if(k==='for')e.htmlFor=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':String(v));
+  }
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}
+  return e;
+}
+const clear=el=>{while(el.firstChild)el.removeChild(el.firstChild)};
+const SVGNS='http://www.w3.org/2000/svg';
+function icon(d){const s=document.createElementNS(SVGNS,'svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');
+  const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',d);s.append(p);return s}
+
+let tok=sessionStorage.getItem('tok'),me=null,pend='',items=[],total=0,view='tickets';
+
+/* ---------- API (mismo contrato que antes) ---------- */
+async function api(path,opt={}){
+  const r=await fetch('/api/v1'+path,{...opt,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})}});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&tok){logout();}
+  if(!r.ok)throw new Error(errText(j));
+  return j;
+}
+function errText(j){
+  const d=j&&j.detail;
+  if(typeof d==='string')return d;
+  if(Array.isArray(d))return d.map(x=>(x&&x.msg)||'').filter(Boolean).join('; ')||'Solicitud no válida';
+  return d?JSON.stringify(d):'Error inesperado';
+}
+
+/* ---------- utilidades UI ---------- */
+function toast(text,kind){
+  const t=h('div',{class:'toast '+(kind||''),role:kind==='err'?'alert':'status'},h('span',{class:'grow',text}),
+    h('button',{type:'button','aria-label':'Cerrar notificación',onclick:()=>t.remove()},icon(ICO_X)));
+  $('toasts').append(t);setTimeout(()=>t.remove(),kind==='err'?7000:4000);
+}
+function setErr(inp,errEl,text){
+  errEl.textContent=text||'';
+  if(text){inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby',errEl.id)}else inp.removeAttribute('aria-invalid');
+}
+const authMsg=(t,ok)=>{const m=$('aMsg');m.textContent=t;m.className='msg '+(ok?'ok':'err')};
+const shortId=id=>'#'+String(id||'').replace(/-/g,'').slice(0,8).toUpperCase();
+const fmt=d=>{try{return new Date(d).toLocaleString()}catch(e){return ''}};
+const person=(n,e)=>n||e||'—';
+const initials=n=>{const p=String(n||'?').trim().split(/\s+/).filter(Boolean);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()};
+function rel(d){
+  const t=new Date(d).getTime();if(isNaN(t))return '';
+  const s=Math.max(0,Math.round((Date.now()-t)/1000));
+  if(s<60)return 'hace un momento';
+  if(s<3600)return 'hace '+Math.floor(s/60)+' min';
+  if(s<86400)return 'hace '+Math.floor(s/3600)+' h';
+  if(s<2592000)return 'hace '+Math.floor(s/86400)+' d';
+  try{return new Date(d).toLocaleDateString()}catch(e){return ''}
+}
+const ICO_X='M6 6l12 12M18 6L6 18';
+const badge=(cls,text)=>h('span',{class:'badge '+cls,text});
+const sBadge=s=>badge('st-'+(STATUS[s]?s:'CLOSED'),STATUS[s]||s);
+const pBadge=p=>badge('pr-'+(PRIO[p]?p:'LOW'),PRIO[p]||p);
+
+/* ---------- autenticación ---------- */
+function showAuth(w){
+  ['fLogin','fSign','fConf'].forEach(f=>$(f).classList.toggle('hide',f!==w));
+  $('tLogin').setAttribute('aria-selected',w==='fLogin');$('tSign').setAttribute('aria-selected',w==='fSign');
+  $('aMsg').textContent='';
+}
+$('tLogin').onclick=()=>showAuth('fLogin');$('tSign').onclick=()=>showAuth('fSign');
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+$('fLogin').onsubmit=async e=>{
+  e.preventDefault();
+  const em=$('lE').value.trim(),pw=$('lP').value;let bad=false;
+  setErr($('lE'),$('lEe'),emailOk(em)?'':'Escribe un correo válido.');if(!emailOk(em))bad=true;
+  setErr($('lP'),$('lPe'),pw?'':'Escribe tu contraseña.');if(!pw)bad=true;
+  if(bad)return;
+  const b=e.target.querySelector('button');b.disabled=true;
+  try{
+    tok=(await api('/auth/login',{method:'POST',body:JSON.stringify({email:$('lE').value,password:$('lP').value})})).id_token;
+    sessionStorage.setItem('tok',tok);$('lP').value='';authMsg('');start();
+  }catch(x){authMsg(x.message)}finally{b.disabled=false}
+};
+$('fSign').onsubmit=async e=>{
+  e.preventDefault();
+  const n=$('sN').value.trim(),em=$('sE').value.trim(),pw=$('sP').value;let bad=false;
+  setErr($('sN'),$('sNe'),n?'':'Escribe tu nombre.');if(!n)bad=true;
+  setErr($('sE'),$('sEe'),emailOk(em)?'':'Escribe un correo válido.');if(!emailOk(em))bad=true;
+  const pwOk=pw.length>=8&&/[a-z]/.test(pw)&&/[A-Z]/.test(pw)&&/[0-9]/.test(pw);
+  setErr($('sP'),$('sPe'),pwOk?'':'La contraseña debe tener 8+ caracteres, mayúscula, minúscula y número.');if(!pwOk)bad=true;
+  if(bad)return;
+  const b=e.target.querySelector('button');b.disabled=true;
+  try{
+    pend=$('sE').value;
+    await api('/auth/signup',{method:'POST',body:JSON.stringify({name:$('sN').value,email:pend,password:$('sP').value})});
+    showAuth('fConf');authMsg('Cuenta creada. Revisa tu correo.',1);$('cC').focus();
+  }catch(x){authMsg(x.message)}finally{b.disabled=false}
+};
+$('fConf').onsubmit=async e=>{
+  e.preventDefault();
+  const c=$('cC').value.trim();
+  setErr($('cC'),$('cCe'),c?'':'Escribe el código recibido.');if(!c)return;
+  const b=e.target.querySelector('button');b.disabled=true;
+  try{
+    await api('/auth/confirm',{method:'POST',body:JSON.stringify({email:pend,code:$('cC').value})});
+    showAuth('fLogin');authMsg('Listo, ya puedes entrar.',1);
+  }catch(x){authMsg(x.message)}finally{b.disabled=false}
+};
+
+function logout(){
+  tok=null;me=null;notif=null;items=[];sessionStorage.removeItem('tok');closeDetail(true);
+  $('app').classList.add('hide');$('auth').classList.remove('hide');
+  document.body.classList.remove('nav-open');
+}
+$('out').onclick=logout;
+
+/* ---------- avisos por correo (verificación SES) ---------- */
+let notif=null;
+const NOT_TXT={VERIFIED:'Activos',PENDING:'Pendiente de verificar',NOT_FOUND:'No configurados'};
+function paintNotif(){
+  const st=notif&&notif.status;
+  const pv=$('pNotV');if(pv)pv.textContent=NOT_TXT[st]||'No disponible';
+  const ban=$('nBan');
+  if(st==='PENDING'){
+    $('nBanT').textContent='Falta verificar tu correo en AWS para recibir avisos por correo. Revisa tu bandeja (y spam) y abre el enlace del mensaje de Amazon Web Services.';
+    $('nBanB').textContent='Comprobar de nuevo';$('nBanB').dataset.act='check';ban.classList.remove('hide');
+  }else if(st==='NOT_FOUND'){
+    $('nBanT').textContent='Aún no tienes avisos por correo configurados. Envía la verificación para recibirlos.';
+    $('nBanB').textContent='Enviar verificación';$('nBanB').dataset.act='verify';ban.classList.remove('hide');
+  }else ban.classList.add('hide');
+}
+async function loadNotif(manual){
+  try{notif=await api('/users/me/notifications')}catch(x){notif=null;if(manual)toast(x.message,'err')}
+  paintNotif();
+  if(manual&&notif){toast(notif.status==='VERIFIED'?'Tu correo está verificado: ya recibirás avisos.':'Tu correo aún está pendiente de verificar.',notif.status==='VERIFIED'?'ok':'')}
+}
+$('nBanB').onclick=async()=>{
+  const b=$('nBanB'),verify=b.dataset.act==='verify';b.disabled=true;
+  try{
+    if(verify){notif=await api('/users/me/notifications/verify',{method:'POST'});paintNotif();
+      toast('Te enviamos la verificación. Revisa tu bandeja (y spam).','ok')}
+    else await loadNotif(true);
+  }catch(x){toast(x.message,'err')}finally{b.disabled=false}
+};
+
+function paintUser(){
+  const nm=me.name||me.email||'';
+  $('uName').textContent=nm;$('uRole').textContent=ROLES[me.role]||me.role;$('uAv').textContent=initials(nm);
+}
+async function start(){
+  try{me=await api('/users/me')}catch(x){return logout()}
+  $('auth').classList.add('hide');$('app').classList.remove('hide');
+  paintUser();notif=null;paintNotif();loadNotif(false);
+  $('mineL').classList.toggle('hide',me.role==='requester');
+  $('adminNav').classList.toggle('hide',me.role!=='admin');
+  go('tickets');
+}
+
+/* ---------- navegación ---------- */
+function go(v){
+  if(v==='users'&&(!me||me.role!=='admin'))v='tickets';
+  view=v;
+  ['tickets','new','users','profile'].forEach(n=>$('v-'+n).classList.toggle('hide',n!==v));
+  document.querySelectorAll('.side button[data-view]').forEach(b=>{
+    if(b.dataset.view===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false');
+  if(v==='tickets')load();
+  if(v==='users')loadUsers();
+  if(v==='new')$('nT').focus();
+  if(v==='profile')fillProfile();
+}
+document.querySelectorAll('.side button[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
+$('menuBtn').onclick=()=>{const o=document.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',o)};
+$('scrim').onclick=()=>{document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false')};
+
+/* ---------- mi perfil ---------- */
+$('uProf').onclick=()=>go('profile');
+function fillProfile(){
+  $('pE').value=me.email||'';$('pR').value=ROLES[me.role]||me.role||'';
+  paintNotif();
+  $('pN').value=me.name||'';$('pT').value=me.phone||'';$('pD').value=me.department||'';
+  [['pN','pNe'],['pT','pTe'],['pD','pDe']].forEach(([i,e])=>setErr($(i),$(e),''));
+  $('pN').focus();
+}
+$('fProf').onsubmit=async e=>{
+  e.preventDefault();
+  const n=$('pN').value.trim(),t=$('pT').value.trim(),d=$('pD').value.trim();
+  const ne=!n?'Escribe tu nombre.':(n.length>80?'El nombre admite hasta 80 caracteres.':'');
+  const te=t.length>30?'El teléfono admite hasta 30 caracteres.':(/^[0-9 +\-()]*$/.test(t)?'':'Solo dígitos, espacios, +, - y paréntesis.');
+  const de=d.length>80?'El departamento admite hasta 80 caracteres.':'';
+  setErr($('pN'),$('pNe'),ne);setErr($('pT'),$('pTe'),te);setErr($('pD'),$('pDe'),de);
+  if(ne||te||de){(ne?$('pN'):te?$('pT'):$('pD')).focus();return}
+  $('pBtn').disabled=true;
+  try{
+    const u=await api('/users/me',{method:'PATCH',body:JSON.stringify({name:n,phone:t,department:d})});
+    me={...me,name:u.name,phone:u.phone,department:u.department};
+    paintUser();fillProfile();toast('Perfil actualizado.','ok');
+  }catch(x){toast(x.message,'err')}finally{$('pBtn').disabled=false}
+};
+
+/* ---------- nuevo ticket ---------- */
+$('nCancel').onclick=()=>{$('fNew').reset();setErr($('nT'),$('nTe'),'');go('tickets')};
+$('fNew').onsubmit=async e=>{
+  e.preventDefault();
+  const t=$('nT').value.trim();let bad=false;
+  const te=t.length<3?'El título debe tener al menos 3 caracteres.':(t.length>200?'El título admite hasta 200 caracteres.':'');
+  setErr($('nT'),$('nTe'),te);if(te)bad=true;
+  const de=$('nD').value.length>5000?'La descripción admite hasta 5000 caracteres.':'';
+  setErr($('nD'),$('nDe'),de);if(de)bad=true;
+  if(bad){(te?$('nT'):$('nD')).focus();return}
+  $('nBtn').disabled=true;
+  try{
+    await api('/tickets',{method:'POST',body:JSON.stringify({title:$('nT').value,description:$('nD').value,priority:$('nP').value})});
+    e.target.reset();toast('Ticket creado correctamente.','ok');go('tickets');
+  }catch(x){toast(x.message,'err')}finally{$('nBtn').disabled=false}
+};
+
+/* ---------- lista de tickets ---------- */
+$('rf').onclick=load;$('mine').onchange=load;
+$('fS').onchange=render;$('fP').onchange=render;
+$('fQ').oninput=()=>{$('gSearch').value=$('fQ').value;render()};
+$('gSearch').oninput=()=>{$('fQ').value=$('gSearch').value;if(view!=='tickets')go('tickets');else render()};
+
+async function load(){
+  const q=new URLSearchParams();
+  if($('mine').checked)q.set('assignee','me');
+  q.set('page_size','100');
+  const tb=$('tb');clear(tb);
+  tb.append(h('tr',null,h('td',{colspan:7},h('div',{class:'skel',style:'width:60%'}))));
+  try{
+    const d=await api('/tickets?'+q);
+    items=d.items||[];total=d.total||items.length;
+  }catch(x){items=[];total=0;toast(x.message,'err')}
+  render();
+}
+function kpiCard(label,n,color,statusFilter,prioFilter){
+  return h('button',{type:'button',class:'kpi',style:'--k:'+color,'aria-label':`${label}: ${n}. Filtrar la lista`,onclick:()=>{
+    $('fS').value=statusFilter||'';$('fP').value=prioFilter||'';render();}},
+    h('span',{class:'n',text:n}),h('span',{class:'l',text:label}));
+}
+function render(){
+  const k=$('kpis');clear(k);
+  const c=s=>items.filter(t=>t.status===s).length;
+  k.append(kpiCard('Abiertos',c('OPEN')+c('REOPENED'),'#3b6ea5','OPEN'),
+    kpiCard('En progreso',c('IN_PROGRESS'),'#6a5a9c','IN_PROGRESS'),
+    kpiCard('Resueltos',c('RESOLVED'),'#3f8456','RESOLVED'),
+    kpiCard('Urgentes',items.filter(t=>t.priority==='URGENT'&&t.status!=='CLOSED'&&t.status!=='RESOLVED').length,'#b3402f','','URGENT'));
+  const fs=$('fS').value,fp=$('fP').value,q=$('fQ').value.trim().toLowerCase();
+  const list=items.filter(t=>{
+    if(fs&&t.status!==fs)return false;
+    if(fp&&t.priority!==fp)return false;
+    if(q){const hay=[t.title,t.requester_name,t.requester_email,t.assignee_name,t.assignee_email,t.id,shortId(t.id)].join(' ').toLowerCase();if(!hay.includes(q))return false}
+    return true;
+  });
+  const tb=$('tb');clear(tb);
+  if(!list.length){
+    tb.append(h('tr',{style:'cursor:default'},h('td',{colspan:7},h('div',{class:'empty'},icon('M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5'),
+      h('h3',{text:items.length?'Ningún ticket coincide con los filtros':'No hay tickets para mostrar'}),
+      h('div',{text:items.length?'Prueba quitando algún filtro.':'Cuando se cree un ticket aparecerá aquí.'})))));
+  }
+  for(const t of list){
+    const tr=h('tr',{tabindex:0,'aria-label':`Ticket ${shortId(t.id)}: ${t.title}`,onclick:()=>openDetail(t.id,tr),
+      onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(t.id,tr)}}},
+      h('td',null,h('span',{class:'sid',text:shortId(t.id)})),
+      h('td',{class:'ttl',text:t.title}),
+      h('td',null,sBadge(t.status)),h('td',null,pBadge(t.priority)),
+      h('td',{text:person(t.requester_name,t.requester_email)}),
+      h('td',{text:t.assignee_id?person(t.assignee_name,t.assignee_email):'Sin asignar',class:t.assignee_id?'':'mut'}),
+      h('td',{class:'mut',title:fmt(t.updated_at),text:rel(t.updated_at)}));
+    tb.append(tr);
+  }
+  $('cnt').textContent=`Mostrando ${list.length} de ${items.length} ticket(s)`+(total>items.length?` · hay ${total} en total, se cargaron los ${items.length} más recientes`:'');
+}
+
+/* ---------- detalle ---------- */
+let lastFocus=null,curId=null;
+function closeDetail(silent){
+  const r=$('dlgRoot');clear(r);curId=null;
+  document.removeEventListener('keydown',dlgKeys);
+  if(!silent&&lastFocus&&document.contains(lastFocus))lastFocus.focus();
+}
+function dlgKeys(e){
+  if(e.key==='Escape'){closeDetail();return}
+  if(e.key!=='Tab')return;
+  const p=document.querySelector('#dlgRoot .panel');if(!p)return;
+  const f=[...p.querySelectorAll('button,select,textarea,input,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);
+  if(!f.length)return;
+  const a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+  else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+}
+async function openDetail(id,from){
+  if(from)lastFocus=from;
+  try{
+    const t=await api('/tickets/'+encodeURIComponent(id));
+    const staff=me.role!=='requester';let agents=[];
+    if(staff)agents=await api('/users?role=agent').catch(()=>[]);
+    drawDetail(t,staff,agents);
+  }catch(x){toast(x.message,'err')}
+}
+function fld(label,content,forId){
+  return h('div',{class:'fld'},forId?h('label',{for:forId,text:label}):h('div',{class:'fl',text:label}),content);
+}
+function sel(id,label,opts,val,labels){
+  return fld(label,h('select',{id},opts.map(o=>h('option',{value:o,selected:o===val,text:labels[o]||o}))),id);
+}
+function drawDetail(t,staff,agents){
+  const keepFocus=curId===t.id&&document.activeElement&&document.activeElement.id;
+  curId=t.id;
+  const root=$('dlgRoot');clear(root);
+  const msgEl=h('p',{class:'msg err',id:'dM',role:'alert'});
+  const cb=h('textarea',{id:'cB',maxlength:5000,'aria-describedby':'cBe'});
+  const cbe=h('p',{class:'ferr',id:'cBe'});
+  const fC=h('form',{novalidate:true,class:'cform',onsubmit:async e=>{
+    e.preventDefault();
+    const v=cb.value;
+    if(!v.trim()){setErr(cb,cbe,'Escribe un comentario antes de enviar.');cb.focus();return}
+    setErr(cb,cbe,'');
+    const btn=e.target.querySelector('button');btn.disabled=true;
+    try{await api(`/tickets/${t.id}/comments`,{method:'POST',body:JSON.stringify({body:v})});toast('Comentario agregado.','ok');await openDetail(t.id)}
+    catch(x){msgEl.textContent=x.message;toast(x.message,'err');btn.disabled=false}
+  }},h('label',{for:'cB',text:'Agregar comentario'}),cb,cbe,
+    h('div',{class:'row',style:'margin-top:8px;justify-content:flex-end'},h('button',{class:'btn',type:'submit',text:'Comentar'})));
+
+  const comments=t.comments||[];
+  const tl=comments.length
+    ?h('ol',{class:'timeline'},comments.map(c=>{const who=person(c.author_name,c.author_email);return h('li',null,
+        h('span',{class:'av','aria-hidden':'true',text:initials(who)}),
+        h('div',{class:'cbody'},
+          h('div',{class:'chead'},h('span',{class:'who',text:who}),h('span',{class:'when',title:fmt(c.created_at),text:rel(c.created_at)})),
+          h('div',{class:'txt',text:c.body})))}))
+    :h('p',{class:'mut',text:'Aún no hay comentarios.'});
+
+  let acts=null,fields;
+  const who=(n,e)=>person(n,e);
+  if(staff){
+    const save=h('button',{class:'btn',type:'button',text:'Guardar cambios',onclick:async()=>{
+      save.disabled=true;
+      try{await api('/tickets/'+t.id,{method:'PATCH',body:JSON.stringify({status:$('dS').value,priority:$('dP').value,assignee_id:$('dA').value||null})});
+        toast('Ticket actualizado.','ok');load();await openDetail(t.id)}
+      catch(x){msgEl.textContent=x.message;toast(x.message,'err');save.disabled=false}
+    }});
+    const mine=h('button',{class:'btn sec',type:'button',text:'Asignarme',onclick:async()=>{
+      try{await api('/tickets/'+t.id,{method:'PATCH',body:JSON.stringify({assign_to_me:true})});toast('Ticket asignado a ti.','ok');load();await openDetail(t.id)}
+      catch(x){msgEl.textContent=x.message;toast(x.message,'err')}
+    }});
+    acts=[mine,save];
+    const aSel=fld('Asignado a',h('select',{id:'dA'},h('option',{value:'',text:'Sin asignar'}),
+        agents.map(a=>h('option',{value:a.id,selected:a.id===t.assignee_id,text:person(a.name,a.email)}))),'dA');
+    fields=[sel('dS','Estado',Object.keys(STATUS),t.status,STATUS),sel('dP','Prioridad',Object.keys(PRIO),t.priority,PRIO),
+      fld('Solicitante',h('div',{class:'fv',text:who(t.requester_name,t.requester_email)})),aSel];
+  }else{
+    fields=[fld('Estado',h('div',{class:'fv'},sBadge(t.status))),fld('Prioridad',h('div',{class:'fv'},pBadge(t.priority))),
+      fld('Solicitante',h('div',{class:'fv',text:who(t.requester_name,t.requester_email)})),
+      fld('Asignado',h('div',{class:'fv',text:t.assignee_id?who(t.assignee_name,t.assignee_email):'Sin asignar'}))];
+  }
+  fields.push(fld('Creado',h('div',{class:'fv',text:fmt(t.created_at)})),fld('Actualizado',h('div',{class:'fv',text:fmt(t.updated_at)})));
+  if(t.category)fields.push(fld('Categoría',h('div',{class:'fv',text:t.category})));
+
+  const panel=h('div',{class:'panel',role:'dialog','aria-modal':'true','aria-labelledby':'dT'},
+    h('header',null,
+      h('div',{class:'grow'},h('div',{class:'crumbs'},'Tickets / ',h('span',{class:'sid',text:shortId(t.id)})),h('h2',{id:'dT',text:t.title})),
+      h('div',{class:'hacts'},acts,
+        h('button',{class:'btn sec ico',type:'button',id:'dClose','aria-label':'Cerrar detalle',onclick:()=>closeDetail()},icon(ICO_X)))),
+    h('div',{class:'body'},
+      staff?msgEl:null,
+      h('div',{class:'fgrid'},fields),
+      h('h3',{class:'sec',text:'Descripción'}),
+      t.description?h('div',{class:'desc',text:t.description}):h('p',{class:'mut',text:'Sin descripción'}),
+      h('h3',{class:'sec',text:`Actividad (${comments.length})`}),tl,fC));
+  const ov=h('div',{class:'overlay',onmousedown:e=>{if(e.target===ov)closeDetail()}},panel);
+  root.append(ov);
+  document.removeEventListener('keydown',dlgKeys);document.addEventListener('keydown',dlgKeys);
+  const f=keepFocus&&document.getElementById(keepFocus);
+  (f||$('dClose')).focus();
+}
+
+/* ---------- usuarios (admin) ---------- */
+async function loadUsers(){
+  const ub=$('ub');clear(ub);
+  try{
+    const us=await api('/users');
+    for(const u of us){
+      const self=me&&u.id===me.id;
+      const s=h('select',{id:'r-'+u.id,'aria-label':'Rol de '+person(u.name,u.email),disabled:self,title:self?'No puedes cambiar tu propio rol aquí':null},
+        Object.keys(ROLES).map(r=>h('option',{value:r,selected:r===u.role,text:ROLES[r]})));
+      s.onchange=async()=>{
+        const prev=u.role;s.disabled=true;
+        try{await api(`/users/${encodeURIComponent(u.id)}/role`,{method:'PUT',body:JSON.stringify({role:s.value})});
+          u.role=s.value;toast(`Rol actualizado: ${person(u.name,u.email)} ahora es ${ROLES[s.value]}.`,'ok')}
+        catch(x){s.value=prev;toast(x.message,'err')}finally{s.disabled=false;s.focus()}
+      };
+      ub.append(h('tr',{style:'cursor:default'},h('td',{text:u.name||'—'}),h('td',{text:u.email}),h('td',null,s)));
+    }
+    $('ucnt').textContent=`${us.length} usuario(s)`;
+    if(!us.length)ub.append(h('tr',{style:'cursor:default'},h('td',{colspan:3},h('div',{class:'empty'},icon('M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5'),h('h3',{text:'No hay usuarios registrados'})))));
+  }catch(x){toast(x.message,'err')}
+}
+
+if(tok)start();
+</script>
+</body>
+</html>
