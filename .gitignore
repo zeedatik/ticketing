@@ -1,0 +1,35 @@
+# --- Secretos y estado (NUNCA al repo) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+tfplan*
+*.tfplan
+crash.log
+
+# --- Terraform local ---
+.terraform/
+.terraform.tfstate.lock.info
+
+# --- Respaldos y temporales ---
+*.bak
+*.bak[0-9]
+*.bak.*
+*.orig
+*.swp
+.DS_Store
+
+# --- Python / pruebas ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# --- Generados en build ---
+frontend/default.conf
