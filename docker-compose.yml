@@ -1,0 +1,106 @@
+# MVP Mesa de Ayuda: corre en tu servidor local; usa AWS solo para Cognito, SNS/SQS y SES.
+# Endurecido (fase 1): sin privilegios extra, FS de solo lectura donde se puede, limites de recursos y de logs.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mesa
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: mesa
+    volumes: [pgdata:/var/lib/postgresql/data]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 200
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mesa -d mesa"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # sin "ports": la BD NO se expone al host ni a internet
+
+  tickets-service:
+    build: ./services/tickets-service
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://mesa:${DB_PASSWORD}@db:5432/mesa
+      AWS_REGION: ${AWS_REGION}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
+      COGNITO_APP_CLIENT_ID: ${COGNITO_APP_CLIENT_ID}
+      SNS_TOPIC_ARN: ${SNS_TOPIC_ARN}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 200
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/readyz')"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+
+  notifications-service:
+    build: ./services/notifications-service
+    restart: unless-stopped
+    depends_on: { tickets-service: { condition: service_healthy } }  # tickets crea las tablas al arrancar
+    environment:
+      DATABASE_URL: postgresql://mesa:${DB_PASSWORD}@db:5432/mesa
+      AWS_REGION: ${AWS_REGION}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      SQS_QUEUE_URL: ${SQS_QUEUE_URL}
+      SES_FROM_EMAIL: ${SES_FROM_EMAIL}
+      SEND_EMAILS: ${SEND_EMAILS:-true}
+      APP_URL: ${APP_URL:-}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+    logging: *logging
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [tickets-service]
+    ports: ["127.0.0.1:8080:8080"]   # solo local; internet entra por el tunel de Cloudflare
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 100
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Tunel a internet (opcional): docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [frontend]
+
+volumes:
+  pgdata:
