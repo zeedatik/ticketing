@@ -38,6 +38,8 @@ resource "aws_cognito_user_pool_client" "spa" {
   allowed_oauth_scopes                 = ["openid", "email", "profile"]
   supported_identity_providers         = ["COGNITO"]
   callback_urls                        = var.callback_urls
+  # Login con usuario inexistente y con contrasena incorrecta devuelven el mismo error (evita enumerar correos)
+  prevent_user_existence_errors = "ENABLED"
   explicit_auth_flows = [
     "ALLOW_USER_SRP_AUTH",
     "ALLOW_REFRESH_TOKEN_AUTH",
