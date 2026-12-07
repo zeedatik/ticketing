@@ -96,6 +96,7 @@ resource "aws_cloudtrail" "main" {
   include_global_service_events = true
   is_multi_region_trail         = false
   enable_logging                = true
+  enable_log_file_validation    = true # archivos de resumen firmados: detectan si alguien altera los registros
   depends_on                    = [aws_s3_bucket_policy.cloudtrail]
 
   tags = { Phase = "F5" }
