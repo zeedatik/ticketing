@@ -1,0 +1,45 @@
+# Identidad (Cognito) y correo (SES)
+# Generado: 2026-12-07T13:47:09Z  |  Comando: bash scripts/collect-evidence.sh
+
+## Cognito: politica de contrasenas, MFA y verificacion de correo
+{
+    "Contrasena": {
+        "MinimumLength": 8,
+        "RequireUppercase": true,
+        "RequireLowercase": true,
+        "RequireNumbers": true,
+        "RequireSymbols": false,
+        "TemporaryPasswordValidityDays": 7
+    },
+    "MFA": "OFF",
+    "AutoVerificar": [
+        "email"
+    ],
+    "AltaSoloPorAdmin": false
+}
+## Cognito: cliente de la aplicacion (PreventUserExistenceErrors=ENABLED evita enumerar correos)
+{
+    "Flujos": [
+        "ALLOW_REFRESH_TOKEN_AUTH",
+        "ALLOW_USER_PASSWORD_AUTH",
+        "ALLOW_USER_SRP_AUTH"
+    ],
+    "SinSecretoDeCliente": true,
+    "PreventUserExistenceErrors": "ENABLED"
+}
+## Cognito: grupos (roles)
+agent	admin	requester
+
+## SES: cuenta (ProductionAccessEnabled=false significa sandbox) y cuota
+{
+    "ProduccionHabilitada": false,
+    "Max24h": 200.0,
+    "Enviados24h": 6.0
+}
+## SES: identidades de dominio (DKIM verificado = correo firmado por el dominio propio)
+dominio: redesnoc-alert.xyz
+{
+    "VerificadaParaEnviar": true,
+    "DKIM": "SUCCESS",
+    "FirmaDKIM": true
+}

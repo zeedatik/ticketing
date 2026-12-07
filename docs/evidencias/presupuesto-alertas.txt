@@ -1,0 +1,24 @@
+# Alertas de presupuesto de AWS (requisito obligatorio)
+# Generado: 2026-12-07T13:46:58Z  |  Comando: bash scripts/collect-evidence.sh
+
+----------------------------------------------------
+|                  DescribeBudgets                 |
++----------------+---------------------------------+
+|  GastoRealUSD  |  0.017                          |
+|  LimiteUSD     |  25.0                           |
+|  Nombre        |  mesa-ayuda-dev-monthly-budget  |
+|  Periodo       |  MONTHLY                        |
+|  PronosticoUSD |  0.089                          |
++----------------+---------------------------------+
+
+Notificaciones configuradas (umbral en porcentaje del limite):
+------------------------------------------
+|     DescribeNotificationsForBudget     |
++---------------+--------------+---------+
+|  Comparacion  |    Tipo      | Umbral  |
++---------------+--------------+---------+
+|  GREATER_THAN |  ACTUAL      |  100.0  |
+|  GREATER_THAN |  ACTUAL      |  50.0   |
+|  GREATER_THAN |  ACTUAL      |  80.0   |
+|  GREATER_THAN |  FORECASTED  |  100.0  |
++---------------+--------------+---------+

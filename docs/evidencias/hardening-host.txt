@@ -1,0 +1,69 @@
+# Endurecimiento del servidor (Ubuntu Server, sin interfaz grafica)
+# Parte A: configuracion legible sin privilegios (comando: ssh al servidor y cat de los archivos indicados)
+# Parte B: salida del script scripts/harden-host.sh capturada el 2026-12-07 (requiere sudo; direcciones enmascaradas)
+
+## A1. Servicios de seguridad: activos y habilitados al arranque
+  ufw                    activo=active habilitado=enabled
+  fail2ban               activo=active habilitado=enabled
+  unattended-upgrades    activo=active habilitado=enabled
+  ssh.socket             activo=active habilitado=enabled
+
+## A2. SSH: configuracion de endurecimiento (/etc/ssh/sshd_config.d/)
+-- 00-local-hardening.conf
+   PasswordAuthentication no
+   KbdInteractiveAuthentication no
+   PermitRootLogin no
+-- 01-hardening.conf
+   MaxAuthTries 3
+   LoginGraceTime 20
+   PermitEmptyPasswords no
+   X11Forwarding no
+   AllowUsers zeedatik
+   ClientAliveInterval 300
+   ClientAliveCountMax 2
+-- 50-cloud-init.conf (lectura restringida a root; no se muestra)
+
+## A3. fail2ban: jail de SSH (las IP permitidas se enmascaran)
+   [DEFAULT]
+   ignoreip = 127.0.0.1/8 ::1 <IP_DE_ADMINISTRACION>
+   bantime = 1h
+   findtime = 10m
+   maxretry = 4
+   bantime.increment = true
+   [sshd]
+   enabled = true
+   backend = systemd
+
+## A4. Actualizaciones automaticas de seguridad
+   APT::Periodic::Update-Package-Lists "1";
+   APT::Periodic::Unattended-Upgrade "1";
+   reinicio automatico: no configurado (valor por defecto: no reinicia)
+
+## A5. Puertos que escuchan en el servidor (solo SSH y la API de Kubernetes, protegidos por firewall)
+   0.0.0.0:22
+   *:10250
+   [::]:22
+   *:6443
+
+## B. Salida de 'sudo bash scripts/harden-host.sh apply <IP_DE_ADMINISTRACION>' (2026-12-07)
+   == 1/4 fail2ban (bloquea IPs con intentos fallidos de SSH)
+      Status for the jail: sshd
+      |- Filter
+      |  |- Currently failed: 0
+      |  |- Total failed:     0
+      |  `- Journal matches:  _SYSTEMD_UNIT=sshd.service + _COMM=sshd
+      `- Actions
+         |- Currently banned: 0
+         |- Total banned:     0
+         `- Banned IP list:
+   == 2/4 SSH: limites y menos superficie (llave sigue siendo obligatoria)
+      sshd recargado (la sesion actual no se corta)
+   == 3/4 Firewall: solo la maquina de administracion con limite de conexiones
+      regla agregada
+   == 4/4 Estado del firewall (ufw)
+      Status: active
+      [ 1] 22/tcp                LIMIT IN    <IP_DE_ADMINISTRACION>   # SSH Mac Luis
+      [ 2] 22/tcp on enp1s0f0    ALLOW IN    <RED_LAN_2>
+      [ 3] 22/tcp on enp1s0f0    ALLOW IN    <RED_LAN_1>
+
+   Para regenerar con el estado actual (requiere sudo en el servidor): sudo bash scripts/harden-host.sh status

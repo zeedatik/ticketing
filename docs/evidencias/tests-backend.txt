@@ -1,0 +1,28 @@
+Pruebas del backend (PostgreSQL 16 temporal, AWS simulado con moto)
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /work
+plugins: anyio-4.16.0
+collecting ... collected 19 items
+
+tests/test_mvp.py::test_auth_rules PASSED                                [  5%]
+tests/test_mvp.py::test_full_flow PASSED                                 [ 10%]
+tests/test_mvp.py::test_ses_sandbox_failure_goes_to_dlq PASSED           [ 15%]
+tests/test_mvp.py::test_profile_update_and_persistence PASSED            [ 21%]
+tests/test_mvp.py::test_profile_rejects_email_role_and_invalid PASSED    [ 26%]
+tests/test_mvp.py::test_profile_requires_auth PASSED                     [ 31%]
+tests/test_mvp.py::test_confirm_creates_ses_identity PASSED              [ 36%]
+tests/test_mvp.py::test_confirm_ok_even_if_ses_fails PASSED              [ 42%]
+tests/test_mvp.py::test_confirm_failure_does_not_create_identity PASSED  [ 47%]
+tests/test_mvp.py::test_request_verification_is_idempotent PASSED        [ 52%]
+tests/test_mvp.py::test_notifications_status PASSED                      [ 57%]
+tests/test_mvp.py::test_notifications_verify PASSED                      [ 63%]
+tests/test_mvp.py::test_system_requires_admin PASSED                     [ 68%]
+tests/test_mvp.py::test_system_contract_without_cluster PASSED           [ 73%]
+tests/test_mvp.py::test_quantity_parsing PASSED                          [ 78%]
+tests/test_mvp.py::test_system_cluster_values PASSED                     [ 84%]
+tests/test_mvp.py::test_system_metrics_failure_keeps_cluster PASSED      [ 89%]
+tests/test_mvp.py::test_system_counters_and_cache PASSED                 [ 94%]
+tests/test_mvp.py::test_init_schema_concurrente PASSED                   [100%]
+
+============================== 19 passed in 7.86s ==============================

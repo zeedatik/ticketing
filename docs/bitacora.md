@@ -50,7 +50,7 @@ confirmarlas con su usuario de Git, porque el historial se revisa.
 | Pruebas de la web en navegador real | 230 correctas, 0 fallas, 0 peticiones externas | `docs/evidencias/web-resultado-final.txt`, `docs/evidencias/web/` |
 | Prueba de carga (120 usuarios virtuales, 3,5 min) | 184 485 peticiones, 0 por ciento de errores, p95 de 182 ms (objetivo 800 ms) | `docs/evidencias/carga-autoescalado.txt` |
 | Autoescalado | API de 2 a 6 replicas y front de 2 a 4 en menos de 90 s | `docs/evidencias/carga-autoescalado.txt` |
-| Failover (pod del API y del front eliminados bajo trafico) | 200 de 200 pares correctos, recuperacion en unos 6 s | `docs/evidencias/failover.txt` |
+| Failover (pod del API y del front eliminados bajo trafico) | 200 de 200 pares correctos; los pods nuevos estaban listos en menos de 20 s (el del front en menos de 6 s) | `docs/evidencias/failover.txt` |
 | Respaldo y restauracion | Restauracion de un respaldo con datos (2 usuarios, 2 tickets, 2 comentarios, 4 notificaciones) en una base temporal | `docs/evidencias/respaldo-restauracion.txt` |
 | Seguridad de Kubernetes | Sin root, solo lectura, RBAC de lectura, politicas de red con conexiones permitidas y bloqueadas verificadas | `docs/evidencias/seguridad-k8s.txt` |
 
@@ -62,6 +62,16 @@ confirmarlas con su usuario de Git, porque el historial se revisa.
 - **Respaldo:** el primer respaldo aceptaba un archivo vacio si `pg_dump` fallaba, y un pod nuevo no podia conectar a PostgreSQL
   durante cerca de 1 s por la propagacion de la politica de red. Se valida el cierre del volcado y los jobs esperan con reintentos.
 - **Cognito:** el login revelaba si un correo existia. Se activo `PreventUserExistenceErrors`.
+
+## Cierre del proyecto (7 de diciembre de 2026)
+- **Auditoria:** se activo la validacion de integridad de los archivos de CloudTrail (cambio en sitio, sin costo).
+- **Evidencias reproducibles:** scripts `collect-evidence.sh`, `run-tests.sh` y `verify-security.sh` regeneran como texto las evidencias,
+  porque el servidor no tiene interfaz grafica. Al revisarlas se corrigieron afirmaciones imprecisas del propio reporte: SNS usa la llave
+  administrada por AWS y SQS su cifrado propio (no la llave KMS del proyecto), y la rotacion de la llave se consulta por su ID.
+- **Reporte final:** el README se reescribio como reporte con la rubrica, las decisiones por fase, los SLOs medidos, la seguridad,
+  los costos y el mapa de evidencias, declarando tambien las limitaciones (datos sin particionar ni replicar, un solo nodo).
+- **Operacion sin supervision:** se verifico que tras un reinicio arrancan solos k3s, Docker, cloudflared, fail2ban, el firewall y SSH,
+  que el registro de imagenes conserva sus datos y que no hay reinicio automatico por actualizaciones.
 
 ## Pendiente
 - Reporte final: tabla de contribucion individual, tabla de costos con la calculadora de AWS y resultados de los SLOs.

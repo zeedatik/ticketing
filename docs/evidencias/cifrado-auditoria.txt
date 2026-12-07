@@ -1,0 +1,38 @@
+# Cifrado en reposo y auditoria
+# Generado: 2026-12-07T13:47:13Z  |  Comando: bash scripts/collect-evidence.sh
+
+## KMS: rotacion automatica de la llave
+rotacion automatica anual: True
+## SQS: cifrado de la cola y de la cola de mensajes muertos (DLQ)
+mesa-ayuda-dev-notifications-dlq:
+{
+    "SqsManagedSseEnabled": "true"
+}
+mesa-ayuda-dev-notifications-queue:
+{
+    "SqsManagedSseEnabled": "true",
+    "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:us-east-1:<ID_CUENTA>:mesa-ayuda-dev-notifications-dlq\",\"maxReceiveCount\":3}"
+}
+## SNS: cifrado del tema
+{
+    "KmsMasterKeyId": "alias/aws/sns"
+}
+## CloudTrail: auditoria activa
+-----------------------------------------------------------------
+|                        DescribeTrails                         |
++-------------+------------------------+------------------------+
+| MultiRegion |        Nombre          | ValidacionDeArchivos   |
++-------------+------------------------+------------------------+
+|  False      |  mesa-ayuda-dev-trail  |  True                  |
++-------------+------------------------+------------------------+
+{
+    "Registrando": true
+}
+## S3 del trail: acceso publico bloqueado y cifrado
+{
+    "BlockPublicAcls": true,
+    "IgnorePublicAcls": true,
+    "BlockPublicPolicy": true,
+    "RestrictPublicBuckets": true
+}
+AES256

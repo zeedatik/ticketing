@@ -1,0 +1,98 @@
+# IAM de minimo privilegio del usuario de la aplicacion
+# Generado: 2026-12-07T13:46:59Z  |  Comando: bash scripts/collect-evidence.sh
+
+## Politica en linea (lo unico que puede hacer la aplicacion)
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": "sns:Publish",
+            "Effect": "Allow",
+            "Resource": "arn:aws:sns:us-east-1:<ID_CUENTA>:mesa-ayuda-dev-ticket-events",
+            "Sid": "PublishTicketEvents"
+        },
+        {
+            "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:GetQueueAttributes",
+                "sqs:DeleteMessage",
+                "sqs:ChangeMessageVisibility"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:sqs:us-east-1:<ID_CUENTA>:mesa-ayuda-dev-notifications-queue",
+            "Sid": "ConsumeNotificationsQueue"
+        },
+        {
+            "Action": [
+                "ses:SendRawEmail",
+                "ses:SendEmail"
+            ],
+            "Condition": {
+                "StringEquals": {
+                    "ses:FromAddress": "alertas@redesnoc-alert.xyz"
+                }
+            },
+            "Effect": "Allow",
+            "Resource": "*",
+            "Sid": "SendEmailFromVerifiedSender"
+        },
+        {
+            "Action": [
+                "ses:GetEmailIdentity",
+                "ses:CreateEmailIdentity"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:ses:us-east-1:<ID_CUENTA>:identity/*",
+            "Sid": "RequestEmailVerificationForUsers"
+        },
+        {
+            "Action": [
+                "cognito-idp:ListUsersInGroup",
+                "cognito-idp:ListUsers",
+                "cognito-idp:AdminRemoveUserFromGroup",
+                "cognito-idp:AdminListGroupsForUser",
+                "cognito-idp:AdminGetUser",
+                "cognito-idp:AdminConfirmSignUp",
+                "cognito-idp:AdminAddUserToGroup"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:cognito-idp:us-east-1:<ID_CUENTA>:userpool/<ID_POOL>",
+            "Sid": "ManageRolesInUserPool"
+        }
+    ]
+}
+
+## Politicas administradas adjuntas (esperado: ninguna)
+(fin)
+## Llaves de acceso (solo estado y fecha; el identificador no se muestra)
+-----------------------------------------
+|            ListAccessKeys             |
++----------------------------+----------+
+|           Creada           | Estado   |
++----------------------------+----------+
+|  2026-12-07T02:43:09+00:00 |  Active  |
++----------------------------+----------+
+
+## Simulacion de permisos (acciones que la aplicacion NO debe poder hacer)
+------------------------------------------------
+|            SimulatePrincipalPolicy           |
++-----------------------------+----------------+
+|           Accion            |   Resultado    |
++-----------------------------+----------------+
+|  ec2:RunInstances           |  implicitDeny  |
+|  iam:CreateUser             |  implicitDeny  |
+|  s3:GetObject               |  implicitDeny  |
+|  kms:Decrypt                |  implicitDeny  |
+|  ses:DeleteEmailIdentity    |  implicitDeny  |
+|  cognito-idp:DeleteUserPool |  implicitDeny  |
+|  eks:CreateCluster          |  implicitDeny  |
+|  rds:CreateDBInstance       |  implicitDeny  |
++-----------------------------+----------------+
+## Simulacion de permisos (acciones que SI necesita, sobre su recurso)
+------------------------------
+|   SimulatePrincipalPolicy  |
++--------------+-------------+
+|    Accion    |  Resultado  |
++--------------+-------------+
+|  sns:Publish |  allowed    |
++--------------+-------------+

@@ -1,0 +1,41 @@
+# Infraestructura como codigo: recursos gestionados por Terraform (cantidad por tipo)
+# Generado: 2026-12-07T13:47:21Z  |  Comando: bash scripts/collect-evidence.sh
+
+   6 aws_subnet
+   6 aws_route_table_association
+   4 aws_ecr_repository
+   4 aws_ecr_lifecycle_policy
+   3 aws_security_group
+   3 aws_route_table
+   3 aws_cognito_user_group
+   2 aws_sqs_queue
+   2 aws_ses_email_identity
+   1 random_password
+   1 aws_vpc_endpoint
+   1 aws_vpc
+   1 aws_ssm_parameter
+   1 aws_sqs_queue_policy
+   1 aws_sns_topic_subscription
+   1 aws_sns_topic
+   1 aws_ses_domain_identity
+   1 aws_ses_domain_dkim
+   1 aws_s3_bucket_public_access_block
+   1 aws_s3_bucket_policy
+   1 aws_s3_bucket_lifecycle_configuration
+   1 aws_s3_bucket
+   1 aws_kms_key
+   1 aws_kms_alias
+   1 aws_internet_gateway
+   1 aws_iam_user_policy
+   1 aws_iam_user
+   1 aws_cognito_user_pool_client
+   1 aws_cognito_user_pool
+   1 aws_cloudtrail
+   1 aws_budgets_budget
+
+Total de recursos (sin fuentes de datos): 55
+Banderas de recursos costosos (deben ser false):
+enable_nat_gateway      = false
+enable_rds              = false
+enable_rds_read_replica = false
+enable_eks              = false

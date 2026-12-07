@@ -1,0 +1,16 @@
+# SLO de notificaciones: tiempo entre la accion del usuario y el correo enviado (SES, estado SENT)
+# Fuente: respaldo de la base de datos tomado antes de migrar a Kubernetes (pruebas funcionales reales con AWS).
+# Muestra pequena de pruebas manuales: no es una medicion estadistica.
+# Para asignacion y cambio de estado la tabla no guarda la hora de la accion, por eso aparece vacio.
+
+        evento         | estado | segundos_hasta_envio 
+-----------------------+--------+----------------------
+ ticket.created        | SENT   |                  0.9
+ ticket.assigned       | SENT   |                     
+ ticket.commented      | SENT   |                  0.5
+ ticket.status_changed | SENT   |                     
+(4 rows)
+
+(base temporal eliminada)
+
+Objetivo (SLO): 95 por ciento de los avisos enviados en menos de 60 s.
