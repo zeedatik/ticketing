@@ -1,0 +1,153 @@
+# API de tickets. Lee el estado del cluster (solo lectura, solo su namespace) para el panel "Sistema".
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: tickets-service
+  namespace: mesa-ayuda
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tickets-system-viewer
+  namespace: mesa-ayuda
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tickets-system-viewer
+  namespace: mesa-ayuda
+subjects:
+  - { kind: ServiceAccount, name: tickets-service, namespace: mesa-ayuda }
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: tickets-system-viewer
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tickets-service
+  namespace: mesa-ayuda
+  labels: { app: tickets-service }
+spec:
+  replicas: 1          # el HPA lleva a 2-6; arrancar con 1 evita carreras al crear las tablas
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels: { app: tickets-service }
+  template:
+    metadata:
+      labels: { app: tickets-service }
+    spec:
+      serviceAccountName: tickets-service
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: tickets-service
+          image: localhost:5000/mesa/tickets-service:latest
+          imagePullPolicy: Always
+          ports:
+            - { name: http, containerPort: 8000 }
+          env:
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: mesa-secrets, key: DB_PASSWORD } }
+            - { name: DATABASE_URL, value: "postgresql://mesa:$(DB_PASSWORD)@postgres:5432/mesa" }
+            - name: AWS_REGION
+              valueFrom: { secretKeyRef: { name: mesa-secrets, key: AWS_REGION } }
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: { secretKeyRef: { name: mesa-secrets, key: AWS_ACCESS_KEY_ID } }
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: { secretKeyRef: { name: mesa-secrets, key: AWS_SECRET_ACCESS_KEY } }
+            - name: COGNITO_USER_POOL_ID
+              valueFrom: { secretKeyRef: { name: mesa-secrets, key: COGNITO_USER_POOL_ID } }
+            - name: COGNITO_APP_CLIENT_ID
+              valueFrom: { secretKeyRef: { name: mesa-secrets, key: COGNITO_APP_CLIENT_ID } }
+            - name: SNS_TOPIC_ARN
+              valueFrom: { secretKeyRef: { name: mesa-secrets, key: SNS_TOPIC_ARN } }
+            - name: NAMESPACE
+              valueFrom: { fieldRef: { fieldPath: metadata.namespace } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 4
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: { sizeLimit: 64Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tickets-service
+  namespace: mesa-ayuda
+  labels: { app: tickets-service }
+spec:
+  selector: { app: tickets-service }
+  ports:
+    - { name: http, port: 8000, targetPort: http }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tickets-service
+  namespace: mesa-ayuda
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app: tickets-service }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: tickets-service
+  namespace: mesa-ayuda
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: tickets-service }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 60 }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - { type: Pods, value: 2, periodSeconds: 15 }
+    scaleDown:
+      stabilizationWindowSeconds: 60
+      policies:
+        - { type: Pods, value: 1, periodSeconds: 30 }

@@ -1,0 +1,64 @@
+# Prueba de restauracion: carga el respaldo MAS RECIENTE en una base temporal (restore_test), cuenta tablas y filas
+# (sin imprimir datos) y la elimina. No toca la base de produccion.
+#   kubectl apply -f k8s/ops/restore-test-job.yaml
+#   kubectl -n mesa-ayuda logs job/restore-test ; kubectl -n mesa-ayuda delete job restore-test
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: restore-test
+  namespace: mesa-ayuda
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels: { app: postgres-backup }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: restore
+          image: postgres:16-alpine
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+              # La politica de red tarda un instante en aplicarse a un pod recien creado: se espera a Postgres con reintentos
+              for n in $(seq 1 30); do pg_isready -h postgres -U mesa -q && break; sleep 2; done
+              pg_isready -h postgres -U mesa -q || { echo "Postgres no responde"; exit 1; }
+              last="$(ls -t /backups/mesa-*.sql.gz | head -1)"
+              echo "respaldo a restaurar: $last ($(wc -c < "$last") bytes)"
+              dropdb -h postgres -U mesa --if-exists restore_test
+              createdb -h postgres -U mesa restore_test
+              gunzip -c "$last" | psql -h postgres -U mesa -d restore_test -q -v ON_ERROR_STOP=1 >/dev/null
+              echo "tablas restauradas:"
+              psql -h postgres -U mesa -d restore_test -tA -c "select table_name from information_schema.tables where table_schema='public' order by 1"
+              echo "filas por tabla (restauracion) frente a produccion:"
+              for t in users tickets comments notifications_log; do
+                r="$(psql -h postgres -U mesa -d restore_test -tA -c "select count(*) from $t")"
+                p="$(psql -h postgres -U mesa -d mesa -tA -c "select count(*) from $t")"
+                echo "  $t: restauradas=$r  produccion_ahora=$p"
+              done
+              dropdb -h postgres -U mesa restore_test
+              echo "base temporal eliminada; restauracion OK"
+          env:
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: mesa-secrets, key: DB_PASSWORD } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 25m, memory: 32Mi }
+            limits: { cpu: 300m, memory: 128Mi }
+          volumeMounts:
+            - { name: backups, mountPath: /backups, readOnly: true }
+      volumes:
+        - name: backups
+          persistentVolumeClaim: { claimName: pg-backups }

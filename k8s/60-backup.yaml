@@ -1,0 +1,75 @@
+# Respaldo diario de PostgreSQL (pg_dump comprimido) en un volumen persistente propio, con retencion de 7 dias.
+# Restauracion: ver README (seccion Operacion).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pg-backups
+  namespace: mesa-ayuda
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests: { storage: 2Gi }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-backup
+  namespace: mesa-ayuda
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels: { app: postgres-backup }
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 70
+            runAsGroup: 70
+            fsGroup: 70
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: backup
+              image: postgres:16-alpine
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  # La politica de red tarda un instante en aplicarse a un pod recien creado: se espera a Postgres con reintentos
+                  for n in $(seq 1 30); do pg_isready -h postgres -U mesa -q && break; sleep 2; done
+                  pg_isready -h postgres -U mesa -q || { echo "Postgres no responde"; exit 1; }
+                  f="/backups/mesa-$(date +%Y%m%d-%H%M%S).sql"
+                  trap 'rm -f "$f"' EXIT
+                  # Primero a un archivo (si pg_dump falla, el Job falla) y se valida el cierre del volcado antes de comprimir.
+                  pg_dump -h postgres -U mesa mesa > "$f"
+                  tail -n 5 "$f" | grep -q "PostgreSQL database dump complete"
+                  gzip "$f"
+                  # Limpieza: respaldos de mas de 7 dias y archivos invalidos (demasiado pequenos)
+                  find /backups -name 'mesa-*.sql.gz' -mtime +7 -delete
+                  find /backups -name 'mesa-*.sql.gz' -size -200c -delete
+                  echo "respaldo creado: ${f}.gz ($(wc -c < "${f}.gz") bytes)"
+                  ls -l /backups
+              env:
+                - name: PGPASSWORD
+                  valueFrom: { secretKeyRef: { name: mesa-secrets, key: DB_PASSWORD } }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              resources:
+                requests: { cpu: 25m, memory: 32Mi }
+                limits: { cpu: 200m, memory: 128Mi }
+              volumeMounts:
+                - { name: backups, mountPath: /backups }
+          volumes:
+            - name: backups
+              persistentVolumeClaim: { claimName: pg-backups }

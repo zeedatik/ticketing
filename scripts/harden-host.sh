@@ -62,7 +62,7 @@ EOF
   fi
 
   echo "== 3/4 Firewall: solo tu Mac con limite de conexiones (se inserta ANTES de las reglas de LAN)"
-  ufw status | grep -q "Status: active" || { echo "   ufw esta inactivo; no lo activo yo. Revisalo antes."; exit 1; }
+  ufw status | grep "Status: active" >/dev/null || { echo "   ufw esta inactivo; no lo activo yo. Revisalo antes."; exit 1; }
   ufw insert 1 limit from "$mac" to any port 22 proto tcp comment "SSH Mac Luis" >/dev/null
   echo "   regla agregada"
 
@@ -89,11 +89,11 @@ add_ip() {
 close_lan() {
   local mac="${1:-}"
   valid_ip "$mac" || { echo "Uso: sudo bash $0 close-lan <IP_de_tu_Mac>"; exit 1; }
-  ufw status | grep -q "$mac" || { echo "No existe la regla de ${mac}. Ejecuta primero 'apply'."; exit 1; }
+  ufw status | grep -F "$mac" >/dev/null || { echo "No existe la regla de ${mac}. Ejecuta primero 'apply'."; exit 1; }
   local n deleted=0
   # se borran de mayor a menor numero para no desfasar la numeracion
   while n=$(ufw status numbered | grep -E "22.*ALLOW IN +192\.168\.(1|100)\.0/24" | tail -1 | sed -E 's/^\[ *([0-9]+)\].*/\1/'); [ -n "$n" ]; do
-    yes | ufw delete "$n" >/dev/null
+    ufw --force delete "$n" >/dev/null
     deleted=$((deleted+1))
     [ "$deleted" -lt 10 ] || break
   done
