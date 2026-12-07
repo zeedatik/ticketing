@@ -70,6 +70,7 @@
   /* barra superior */
   .top{position:fixed;inset:0 0 auto 0;height:48px;background:var(--top);color:var(--topTx);display:flex;align-items:center;gap:12px;padding:0 16px;z-index:20}
   .top :focus-visible{outline-color:#fff}
+  a.brand{color:inherit;text-decoration:none;width:fit-content}
   .top .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}
   .top .logo{display:grid;place-items:center;color:var(--topTx)}
   .top .search{flex:1;max-width:440px;margin:0 auto 0 24px;position:relative}
@@ -88,10 +89,11 @@
   .shell{display:flex;padding-top:48px;min-height:100%}
   .side{width:200px;flex:none;background:var(--side);border-right:1px solid var(--bd);padding:12px 0;position:fixed;top:48px;bottom:0;left:0;overflow:auto;z-index:15}
   .side h2{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:4px 16px 6px;font-weight:600}
-  .side button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;border-left:3px solid transparent;color:var(--sideTx);padding:8px 16px 8px 13px;cursor:pointer;text-align:left;font-weight:500}
-  .side button:hover{background:var(--sideAct)}
-  .side button[aria-current=page]{background:var(--sideAct);color:var(--pri);border-left-color:var(--pri);font-weight:600}
-  .side button:focus-visible{outline-offset:-2px}
+  .side a{text-decoration:none}
+  .side a,.side button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;border-left:3px solid transparent;color:var(--sideTx);padding:8px 16px 8px 13px;cursor:pointer;text-align:left;font-weight:500}
+  .side a:hover,.side button:hover{background:var(--sideAct)}
+  .side a[aria-current=page]{background:var(--sideAct);color:var(--pri);border-left-color:var(--pri);font-weight:600}
+  .side a:focus-visible{outline-offset:-2px}
   main{margin-left:200px;flex:1;min-width:0;padding:16px 24px 32px;max-width:1280px}
   .scrim{display:none}
   .crumbs{font-size:12px;color:var(--mut);margin:0 0 2px}
@@ -184,6 +186,60 @@
   /* usuarios */
   .roles select{width:auto;min-width:130px}
 
+  .lnk{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--pri);cursor:pointer;padding:4px 2px;margin:12px 0 0;font-weight:600;border-radius:3px}
+  .lnk:hover{text-decoration:underline}
+
+  /* portada */
+  #land{min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+  .lhead{display:flex;align-items:center;gap:12px;padding:0 24px;height:56px;background:var(--top);color:var(--topTx)}
+  .lhead .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;margin-right:auto}
+  .lgrp{flex-wrap:nowrap}
+  .lhead .lu{font-size:13px;color:var(--topMut);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lhead :focus-visible{outline-color:#fff}
+  .lhead .btn.sec{background:transparent;color:var(--topTx);border-color:rgba(255,255,255,.35)}
+  .lhead .btn.sec:hover{background:rgba(255,255,255,.1)}
+  .lhead .btn:not(.sec){background:#fff;color:#1f2933;border-color:#fff}
+  .lhead .btn:not(.sec):hover{background:#e3e6ea;border-color:#e3e6ea}
+  .lwrap{width:100%;max-width:1040px;margin:0 auto;padding:0 24px}
+  .hero{padding:56px 0 40px;border-bottom:1px solid var(--bd)}
+  .hero h1{font-size:32px;line-height:1.2;font-weight:600;margin:0 0 12px;max-width:720px}
+  .hero p{font-size:16px;color:var(--mut);margin:0 0 24px;max-width:720px}
+  .lsec{padding:32px 0 8px}
+  .lsec h2{font-size:18px;font-weight:600;margin:0 0 16px}
+  .lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .lcard{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:16px}
+  .lcard h3{font-size:14px;font-weight:600;margin:8px 0 4px}
+  .lcard p{margin:0;color:var(--mut)}
+  .lcard svg.i{width:22px;height:22px;color:var(--pri)}
+  .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:st}
+  .steps li{background:var(--card);border:1px solid var(--bd);border-radius:4px;padding:16px;counter-increment:st}
+  .steps li::before{content:counter(st);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--priTx);font-weight:600;font-size:13px;margin-bottom:8px}
+  .lfoot{margin-top:40px;padding:16px 24px;border-top:1px solid var(--bd);color:var(--mut);font-size:12px;text-align:center}
+  @media (max-width:760px){.lgrid{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.hero{padding:32px 0 24px}.hero h1{font-size:25px}.lhead{padding:0 12px}.lwrap{padding:0 16px}}
+  @media (max-width:480px){.steps{grid-template-columns:1fr}.lhead .btn{padding:0 10px}}
+
+  /* sistema (admin) */
+  .sbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:-8px 0 12px}
+  .kpi.st{cursor:default}.kpi.st:hover{background:none}
+  .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .sgrid.one{grid-template-columns:1fr}
+  .sc{background:var(--card);border:1px solid var(--bd);border-radius:4px;min-width:0}
+  .sc h2{margin:0;padding:8px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--bd);background:var(--head);border-radius:4px 4px 0 0}
+  .sc .sb{padding:10px 12px}
+  .sc table tbody tr{cursor:default}.sc table tbody tr:hover{background:none}
+  .brow{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:0 0 6px}
+  .brow .n{text-align:right;font-variant-numeric:tabular-nums}
+  .bar{position:relative;height:10px;min-width:70px;background:var(--bd2);border-radius:2px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--pri)}
+  .bar.warn>i{background:#b7791f}.bar.bad>i{background:var(--danger)}.bar.good>i{background:var(--ok)}
+  .bar>b{position:absolute;top:0;bottom:0;width:2px;background:var(--tx)}
+  .bcell{display:flex;align-items:center;gap:8px;min-width:140px}.bcell .bar{flex:1}.bcell span{min-width:70px;font-size:12px}
+  dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0}
+  dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+  .snote{padding:8px 12px;border:1px solid var(--bd);border-left:3px solid #b7791f;border-radius:4px;background:var(--card);margin:0 0 12px}
+  .snote.err{border-left-color:var(--danger)}
+  @media (max-width:900px){.sgrid{grid-template-columns:1fr}}
+
   /* avisos */
   #toasts{position:fixed;right:16px;bottom:16px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 32px)}
   .toast{background:#262b31;color:#f1f3f5;border:1px solid #3a4048;border-left:3px solid #8a96a6;border-radius:4px;padding:8px 12px;display:flex;gap:10px;align-items:flex-start;max-width:380px;overflow-wrap:anywhere}
@@ -195,23 +251,70 @@
   @media (max-width:760px){
     .top .menu{display:block}.top .search{display:none}.uinfo{display:none}.top .brand span.t{display:none}
     .top .search+.user{margin-left:auto}
-    .side{transform:translateX(-100%);transition:transform .2s;width:240px}
-    body.nav-open .side{transform:none}
+    .side{transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility 0s .2s;width:240px}
+    body.nav-open .side{transform:none;visibility:visible;transition:transform .2s}
     body.nav-open .scrim{display:block;position:fixed;inset:48px 0 0 0;background:rgba(17,19,22,.5);z-index:14}
     main{margin-left:0;padding:12px}
     .kpi{flex-basis:50%}
     .panel header{flex-wrap:wrap}
   }
+  @media (prefers-color-scheme:dark){.kpi .n{color:var(--tx)}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
+<!-- ============ PORTADA ============ -->
+<div id="land">
+  <header class="lhead">
+    <a class="brand" id="lgBrand" href="#/" aria-label="Mesa de Ayuda, ir al inicio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg>Mesa de Ayuda</a>
+    <div class="row lgrp" id="lgAnon"><button type="button" class="btn sec" id="lgIn">Iniciar sesión</button>
+    <button type="button" class="btn" id="lgUp">Crear cuenta</button></div>
+    <div class="row lgrp hide" id="lgAuth"><span class="lu" id="lgUser"></span><button type="button" class="btn sec" id="lgOut">Cerrar sesión</button></div>
+  </header>
+  <main id="landMain" tabindex="-1" style="margin:0;padding:0;max-width:none">
+    <div class="lwrap">
+      <section class="hero" aria-labelledby="lh1">
+        <h1 id="lh1">Gestión de incidentes y solicitudes de soporte</h1>
+        <p>Mesa de Ayuda es una plataforma para registrar, asignar, dar seguimiento y resolver tickets de soporte, con notificaciones por correo en cada etapa del proceso.</p>
+        <div class="row" id="heroAnon"><button type="button" class="btn" id="lgIn2">Iniciar sesión</button><button type="button" class="btn sec" id="lgUp2">Crear cuenta</button></div>
+        <div class="row hide" id="heroAuth"><button type="button" class="btn" id="lgPortal">Ir al portal de tickets</button></div>
+      </section>
+      <section class="lsec" aria-labelledby="lcap">
+        <h2 id="lcap">Capacidades</h2>
+        <div class="lgrid">
+          <div class="lcard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 13h6M9 17h6"/></svg><h3>Registro de incidentes</h3><p>Cualquier usuario puede levantar un ticket con título, descripción y prioridad en pocos segundos.</p></div>
+          <div class="lcard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M16 11l2 2 4-4"/></svg><h3>Asignación y seguimiento</h3><p>Los tickets se asignan a un agente y su estado y comentarios quedan registrados en una sola línea de tiempo.</p></div>
+          <div class="lcard"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><h3>Notificaciones por correo</h3><p>Solicitantes y agentes reciben avisos por correo cuando un ticket se crea, cambia o se resuelve.</p></div>
+        </div>
+      </section>
+      <section class="lsec" aria-labelledby="lflow">
+        <h2 id="lflow">Cómo funciona</h2>
+        <ol class="steps">
+          <li><strong>Registra el ticket</strong><p class="mut" style="margin:4px 0 0">Describe el problema y elige su prioridad.</p></li>
+          <li><strong>Se asigna a un agente</strong><p class="mut" style="margin:4px 0 0">Un agente toma el caso o se le asigna.</p></li>
+          <li><strong>Seguimiento de estado y comentarios</strong><p class="mut" style="margin:4px 0 0">Consulta avances y conversa dentro del ticket.</p></li>
+          <li><strong>Recibes avisos por correo hasta la resolución</strong><p class="mut" style="margin:4px 0 0">Cada cambio importante se notifica.</p></li>
+        </ol>
+      </section>
+      <section class="lsec" aria-labelledby="lroles">
+        <h2 id="lroles">Roles</h2>
+        <div class="lgrid">
+          <div class="lcard"><h3 style="margin-top:0">Solicitante</h3><p>Crea tickets, da seguimiento a los propios y agrega comentarios.</p></div>
+          <div class="lcard"><h3 style="margin-top:0">Agente</h3><p>Atiende tickets, cambia estado y prioridad, se asigna casos y responde a solicitantes.</p></div>
+          <div class="lcard"><h3 style="margin-top:0">Administrador</h3><p>Gestiona usuarios y roles y supervisa el estado del sistema.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="lfoot">Proyecto integrador de Sistemas Distribuidos - ESCOM IPN</footer>
+</div>
+
 <!-- ============ ACCESO ============ -->
-<section id="auth" aria-label="Acceso">
+<section id="auth" class="hide" aria-label="Acceso">
   <div class="box">
-    <div class="brand"><span class="logo" aria-hidden="true">
-      <svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg></span>Mesa de Ayuda</div>
+    <a class="brand" id="aBrand" href="#/" aria-label="Mesa de Ayuda, ir al inicio"><span class="logo" aria-hidden="true">
+      <svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg></span>Mesa de Ayuda</a>
     <div class="tabs" role="tablist" aria-label="Acceso">
       <button type="button" role="tab" id="tLogin" aria-selected="true" aria-controls="fLogin">Entrar</button>
       <button type="button" role="tab" id="tSign" aria-selected="false" aria-controls="fSign">Crear cuenta</button>
@@ -240,6 +343,7 @@
       <button class="btn" type="submit">Confirmar</button>
     </form>
     <p id="aMsg" class="msg" role="status" aria-live="polite"></p>
+    <a class="lnk" id="aBack" href="#/" style="text-decoration:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Volver al inicio</a>
   </div>
 </section>
 
@@ -248,8 +352,8 @@
   <header class="top">
     <button type="button" class="menu" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="side">
       <svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-    <div class="brand"><span class="logo" aria-hidden="true">
-      <svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg></span><span class="t">Mesa de Ayuda</span></div>
+    <a class="brand" id="appBrand" href="#/" aria-label="Mesa de Ayuda, ir al inicio"><span class="logo" aria-hidden="true">
+      <svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 1 0-6V6H3z"/></svg></span><span class="t">Mesa de Ayuda</span></a>
     <div class="search" role="search">
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <label for="gSearch" class="sr">Buscar tickets</label>
@@ -265,16 +369,18 @@
   <div class="shell">
     <nav class="side" id="side" aria-label="Navegación principal">
       <h2>Servicio</h2>
-      <button type="button" data-view="tickets" aria-current="page">
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Tickets</button>
-      <button type="button" data-view="new">
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo ticket</button>
-      <button type="button" data-view="profile">
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>Mi perfil</button>
+      <a data-view="tickets" href="#/tickets" aria-current="page">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Tickets</a>
+      <a data-view="new" href="#/nuevo">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo ticket</a>
+      <a data-view="profile" href="#/perfil">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>Mi perfil</a>
       <div id="adminNav" class="hide">
         <h2 style="margin-top:16px">Administración</h2>
-        <button type="button" data-view="users">
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M17 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg>Usuarios</button>
+        <a data-view="users" href="#/usuarios">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M17 4a4 4 0 0 1 0 8M22 21v-1a6 6 0 0 0-4-5.6"/></svg>Usuarios</a>
+        <a data-view="system" href="#/sistema">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Sistema</a>
       </div>
     </nav>
     <div class="scrim" id="scrim"></div>
@@ -291,7 +397,7 @@
         <div class="list">
           <div class="filters">
             <div><label for="fS">Estado</label>
-              <select id="fS"><option value="">Todos</option><option value="OPEN">Abierto</option><option value="IN_PROGRESS">En progreso</option><option value="RESOLVED">Resuelto</option><option value="CLOSED">Cerrado</option><option value="REOPENED">Reabierto</option></select></div>
+              <select id="fS"><option value="">Todos</option><option value="ABIERTOS">Abiertos (incluye reabiertos)</option><option value="ACTIVOS">Activos (sin resueltos ni cerrados)</option><option value="OPEN">Abierto</option><option value="IN_PROGRESS">En progreso</option><option value="RESOLVED">Resuelto</option><option value="CLOSED">Cerrado</option><option value="REOPENED">Reabierto</option></select></div>
             <div><label for="fP">Prioridad</label>
               <select id="fP"><option value="">Todas</option><option value="URGENT">Urgente</option><option value="HIGH">Alta</option><option value="MEDIUM">Media</option><option value="LOW">Baja</option></select></div>
             <div class="grow"><label for="fQ">Buscar</label><input type="search" id="fQ" placeholder="Título, solicitante, asignado o ID" autocomplete="off"></div>
@@ -357,6 +463,16 @@
           <p class="cnt" id="ucnt" role="status" aria-live="polite"></p>
         </div>
       </section>
+      <section class="view hide" id="v-system" aria-labelledby="h-system">
+        <div class="crumbs">Administración / Sistema</div>
+        <h1 id="h-system">Sistema</h1>
+        <div class="sbar">
+          <button type="button" class="btn sec" id="sysRf">Actualizar ahora</button>
+          <span class="mut" id="sysAge" role="status">Cargando…</span>
+        </div>
+        <div id="sysErr" class="snote err hide" role="alert"></div>
+        <div id="sysBody"></div>
+      </section>
     </main>
   </div>
 </div>
@@ -382,7 +498,7 @@ function h(tag,props,...kids){
     else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
     else e.setAttribute(k,v===true?'':String(v));
   }
-  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}
+  for(const c of kids.flat(Infinity)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}
   return e;
 }
 const clear=el=>{while(el.firstChild)el.removeChild(el.firstChild)};
@@ -390,13 +506,37 @@ const SVGNS='http://www.w3.org/2000/svg';
 function icon(d){const s=document.createElementNS(SVGNS,'svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');
   const p=document.createElementNS(SVGNS,'path');p.setAttribute('d',d);s.append(p);return s}
 
-let tok=sessionStorage.getItem('tok'),me=null,pend='',items=[],total=0,view='tickets';
+/* ---------- sesión: localStorage con respaldo en memoria ---------- */
+const memStore={};
+function sget(k){
+  try{const v=localStorage.getItem(k);return v}catch(e){return memStore[k]===undefined?null:memStore[k]}
+}
+function sset(k,v){memStore[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function sdel(k){delete memStore[k];try{localStorage.removeItem(k)}catch(e){}}
+/* Solo UX: el exp del JWT se lee sin validar firma (el servidor es quien valida). */
+function tokExpired(t){
+  try{
+    let p=String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    p+='='.repeat((4-p.length%4)%4);
+    const j=JSON.parse(atob(p));
+    return typeof j.exp==='number'&&j.exp*1000<=Date.now();
+  }catch(e){return false}
+}
+/* migración única: sessionStorage -> localStorage */
+try{
+  const old=sessionStorage.getItem('tok');
+  if(old){if(!sget('tok'))sset('tok',old);sessionStorage.removeItem('tok')}
+}catch(e){}
+let tok=sget('tok'),me=null,pend='',items=[],total=0,view=null;
+if(tok&&tokExpired(tok)){sdel('tok');tok=null}
+let wantPath='',flash=null,routeSeq=0,meP=null,detailBack=false;
 
 /* ---------- API (mismo contrato que antes) ---------- */
 async function api(path,opt={}){
-  const r=await fetch('/api/v1'+path,{...opt,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})}});
+  const sent=tok;
+  const r=await fetch('/api/v1'+path,{...opt,headers:{'Content-Type':'application/json',...(sent?{Authorization:'Bearer '+sent}:{})}});
   const j=await r.json().catch(()=>({}));
-  if(r.status===401&&tok){logout();}
+  if(r.status===401&&sent){if(tok===sent)expired();throw new Error('')}
   if(!r.ok)throw new Error(errText(j));
   return j;
 }
@@ -409,13 +549,24 @@ function errText(j){
 
 /* ---------- utilidades UI ---------- */
 function toast(text,kind){
+  if(!text)return;
   const t=h('div',{class:'toast '+(kind||''),role:kind==='err'?'alert':'status'},h('span',{class:'grow',text}),
     h('button',{type:'button','aria-label':'Cerrar notificación',onclick:()=>t.remove()},icon(ICO_X)));
   $('toasts').append(t);setTimeout(()=>t.remove(),kind==='err'?7000:4000);
 }
 function setErr(inp,errEl,text){
   errEl.textContent=text||'';
-  if(text){inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby',errEl.id)}else inp.removeAttribute('aria-invalid');
+  if(inp.dataset.desc0===undefined)inp.dataset.desc0=inp.getAttribute('aria-describedby')||'';
+  const base=inp.dataset.desc0;
+  if(text){
+    inp.setAttribute('aria-invalid','true');
+    const toks=base?base.split(/\s+/).filter(Boolean):[];
+    if(!toks.includes(errEl.id))toks.push(errEl.id);
+    inp.setAttribute('aria-describedby',toks.join(' '));
+  }else{
+    inp.removeAttribute('aria-invalid');
+    if(base)inp.setAttribute('aria-describedby',base);else inp.removeAttribute('aria-describedby');
+  }
 }
 const authMsg=(t,ok)=>{const m=$('aMsg');m.textContent=t;m.className='msg '+(ok?'ok':'err')};
 const shortId=id=>'#'+String(id||'').replace(/-/g,'').slice(0,8).toUpperCase();
@@ -442,7 +593,11 @@ function showAuth(w){
   $('tLogin').setAttribute('aria-selected',w==='fLogin');$('tSign').setAttribute('aria-selected',w==='fSign');
   $('aMsg').textContent='';
 }
-$('tLogin').onclick=()=>showAuth('fLogin');$('tSign').onclick=()=>showAuth('fSign');
+$('tLogin').onclick=()=>nav('/acceso');$('tSign').onclick=()=>nav('/registro');
+$('lgIn').onclick=$('lgIn2').onclick=()=>nav('/acceso');
+$('lgUp').onclick=$('lgUp2').onclick=()=>nav('/registro');
+$('lgPortal').onclick=()=>nav('/tickets');
+$('lgOut').onclick=()=>logout();
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 $('fLogin').onsubmit=async e=>{
@@ -454,7 +609,8 @@ $('fLogin').onsubmit=async e=>{
   const b=e.target.querySelector('button');b.disabled=true;
   try{
     tok=(await api('/auth/login',{method:'POST',body:JSON.stringify({email:$('lE').value,password:$('lP').value})})).id_token;
-    sessionStorage.setItem('tok',tok);$('lP').value='';authMsg('');start();
+    sset('tok',tok);me=null;$('lP').value='';authMsg('');
+    const to=wantPath||'/tickets';wantPath='';goReplace(to);
   }catch(x){authMsg(x.message)}finally{b.disabled=false}
 };
 $('fSign').onsubmit=async e=>{
@@ -469,7 +625,7 @@ $('fSign').onsubmit=async e=>{
   try{
     pend=$('sE').value;
     await api('/auth/signup',{method:'POST',body:JSON.stringify({name:$('sN').value,email:pend,password:$('sP').value})});
-    showAuth('fConf');authMsg('Cuenta creada. Revisa tu correo.',1);$('cC').focus();
+    flash=['Cuenta creada. Revisa tu correo.',true];nav('/confirmar');
   }catch(x){authMsg(x.message)}finally{b.disabled=false}
 };
 $('fConf').onsubmit=async e=>{
@@ -479,14 +635,25 @@ $('fConf').onsubmit=async e=>{
   const b=e.target.querySelector('button');b.disabled=true;
   try{
     await api('/auth/confirm',{method:'POST',body:JSON.stringify({email:pend,code:$('cC').value})});
-    showAuth('fLogin');authMsg('Listo, ya puedes entrar.',1);
+    flash=['Listo, ya puedes entrar.',true];goReplace('/acceso');
   }catch(x){authMsg(x.message)}finally{b.disabled=false}
 };
 
-function logout(){
-  tok=null;me=null;notif=null;items=[];sessionStorage.removeItem('tok');closeDetail(true);
-  $('app').classList.add('hide');$('auth').classList.remove('hide');
+function endSession(keepStore){
+  tok=null;me=null;notif=null;items=[];meP=null;wantPath='';
+  if(!keepStore)sdel('tok');
+  closeDetail(true);stopSys();view=null;
+  clear($('tb'));clear($('kpis'));clear($('sysBody'));
+  $('app').classList.add('hide');
   document.body.classList.remove('nav-open');
+}
+function logout(){endSession();goReplace('/')}
+function expired(){
+  const r=parse();
+  endSession();
+  if(PROT[r.name])wantPath=r.path;
+  flash=['Tu sesión expiró, inicia sesión de nuevo',false];
+  goReplace('/acceso');
 }
 $('out').onclick=logout;
 
@@ -523,35 +690,129 @@ function paintUser(){
   const nm=me.name||me.email||'';
   $('uName').textContent=nm;$('uRole').textContent=ROLES[me.role]||me.role;$('uAv').textContent=initials(nm);
 }
-async function start(){
-  try{me=await api('/users/me')}catch(x){return logout()}
-  $('auth').classList.add('hide');$('app').classList.remove('hide');
+function paintShell(){
   paintUser();notif=null;paintNotif();loadNotif(false);
   $('mineL').classList.toggle('hide',me.role==='requester');
   $('adminNav').classList.toggle('hide',me.role!=='admin');
-  go('tickets');
 }
 
-/* ---------- navegación ---------- */
-function go(v){
-  if(v==='users'&&(!me||me.role!=='admin'))v='tickets';
-  view=v;
-  ['tickets','new','users','profile'].forEach(n=>$('v-'+n).classList.toggle('hide',n!==v));
-  document.querySelectorAll('.side button[data-view]').forEach(b=>{
-    if(b.dataset.view===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
-  });
-  document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false');
-  if(v==='tickets')load();
-  if(v==='users')loadUsers();
-  if(v==='new')$('nT').focus();
-  if(v==='profile')fillProfile();
+/* ---------- enrutado por hash ---------- */
+const PROT={tickets:1,new:1,profile:1,users:1,system:1};
+const VPATH={tickets:'/tickets',new:'/nuevo',profile:'/perfil',users:'/usuarios',system:'/sistema'};
+const VTITLE={tickets:'Tickets',new:'Nuevo ticket',profile:'Mi perfil',users:'Usuarios',system:'Sistema'};
+const AUTHF={login:'fLogin',signup:'fSign',confirm:'fConf'};
+const ATITLE={login:'Iniciar sesión',signup:'Crear cuenta',confirm:'Confirmar cuenta'};
+function parse(){
+  let p=String(location.hash||'').replace(/^#/,'').split('?')[0];
+  if(p.length>1)p=p.replace(/\/+$/,'');
+  if(!p)p='/';
+  const parts=p.split('/');
+  const R=(name,id)=>({name,id:id||null,path:p});
+  if(p==='/')return R('land');
+  if(p==='/acceso')return R('login');
+  if(p==='/registro')return R('signup');
+  if(p==='/confirmar')return R('confirm');
+  if(p==='/tickets')return R('tickets');
+  if(parts.length===3&&parts[1]==='tickets'&&parts[2]){
+    let id=parts[2];try{id=decodeURIComponent(id)}catch(e){return R('unknown')}
+    return R('tickets',id);
+  }
+  if(p==='/nuevo')return R('new');
+  if(p==='/perfil')return R('profile');
+  if(p==='/usuarios')return R('users');
+  if(p==='/sistema')return R('system');
+  return R('unknown');
 }
-document.querySelectorAll('.side button[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
+function nav(path){location.hash='#'+path}
+function goReplace(path){
+  if(location.hash==='#'+path)route();else location.replace('#'+path);
+}
+function paintLand(){
+  const on=!!(tok&&me);
+  $('lgAnon').classList.toggle('hide',on);$('heroAnon').classList.toggle('hide',on);
+  $('lgAuth').classList.toggle('hide',!on);$('heroAuth').classList.toggle('hide',!on);
+  $('lgUser').textContent=on?(me.name||me.email||''):'';
+}
+async function route(){
+  const seq=++routeSeq;
+  const r=parse();
+  if(r.name==='unknown')return goReplace(tok?'/tickets':'/');
+  if(PROT[r.name]&&!tok){wantPath=r.path;return goReplace('/acceso')}
+  if(tok&&!me){
+    if(!meP){const t0=tok;meP=api('/users/me').then(u=>{if(tok!==t0)throw new Error('');me=u;paintShell();return u}).finally(()=>{meP=null})}
+    try{await meP}catch(x){if(tok&&seq===routeSeq)logout();return}
+    if(seq!==routeSeq||!tok||!me)return;
+  }
+  if(tok&&AUTHF[r.name])return goReplace('/tickets');
+  if((r.name==='users'||r.name==='system')&&me.role!=='admin'){toast('No tienes acceso a esa sección.','err');return goReplace('/tickets')}
+  document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false');
+  if(r.name!=='system')stopSys();
+  if(r.name==='land'||AUTHF[r.name]){
+    closeDetail(true);view=null;
+    $('app').classList.add('hide');
+    if(r.name==='land'){
+      $('auth').classList.add('hide');$('land').classList.remove('hide');paintLand();
+      document.title='Mesa de Ayuda';
+    }else{
+      $('land').classList.add('hide');$('auth').classList.remove('hide');
+      if(r.name==='confirm'&&!pend&&!flash)return goReplace('/registro');
+      showAuth(AUTHF[r.name]);
+      if(flash){authMsg(flash[0],flash[1]);flash=null}
+      document.title=ATITLE[r.name]+' - Mesa de Ayuda';
+      ($(r.name==='signup'?'sN':r.name==='confirm'?'cC':'lE')).focus();
+    }
+    window.scrollTo(0,0);
+    return;
+  }
+  /* vistas de la aplicación */
+  $('land').classList.add('hide');$('auth').classList.add('hide');$('app').classList.remove('hide');
+  const v=r.name;
+  if(view!==v){
+    view=v;
+    ['tickets','new','users','profile','system'].forEach(n=>$('v-'+n).classList.toggle('hide',n!==v));
+    document.querySelectorAll('.side a[data-view]').forEach(b=>{
+      if(b.dataset.view===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    });
+    window.scrollTo(0,0);
+    if(v==='tickets')load();
+    if(v==='users')loadUsers();
+    if(v==='system')startSys();
+    if(v==='new')$('nT').focus();
+    if(v==='profile')fillProfile();
+  }
+  document.title=VTITLE[v]+' - Mesa de Ayuda';
+  if(v==='tickets'){
+    if(r.id){
+      const viaList=detailBack;detailBack=false;
+      if(curId!==r.id){detailBack=viaList;openDetail(r.id)}
+    }else{detailBack=false;if(curId)closeDetail()}
+  }else{detailBack=false;closeDetail(true)}
+}
+window.addEventListener('hashchange',route);
+document.querySelectorAll('.side a[data-view]').forEach(b=>b.addEventListener('click',()=>{
+  document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false')}));
 $('menuBtn').onclick=()=>{const o=document.body.classList.toggle('nav-open');$('menuBtn').setAttribute('aria-expanded',o)};
 $('scrim').onclick=()=>{document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false')};
 
+/* sincronización entre pestañas */
+window.addEventListener('storage',e=>{
+  if(e.key!==null&&e.key!=='tok')return;
+  let nv=null;try{nv=localStorage.getItem('tok')}catch(x){return}
+  if(nv===tok)return;
+  if(!nv){
+    if(tok){endSession(true);goReplace('/')}
+    return;
+  }
+  if(tokExpired(nv))return;
+  memStore.tok=nv;
+  const was=!!tok;
+  endSession(true);tok=nv;
+  const to=(!was&&wantPath)||'/tickets';wantPath='';
+  goReplace(to);
+});
+
 /* ---------- mi perfil ---------- */
-$('uProf').onclick=()=>go('profile');
+$('uProf').onclick=()=>nav('/perfil');
 function fillProfile(){
   $('pE').value=me.email||'';$('pR').value=ROLES[me.role]||me.role||'';
   paintNotif();
@@ -576,7 +837,7 @@ $('fProf').onsubmit=async e=>{
 };
 
 /* ---------- nuevo ticket ---------- */
-$('nCancel').onclick=()=>{$('fNew').reset();setErr($('nT'),$('nTe'),'');go('tickets')};
+$('nCancel').onclick=()=>{$('fNew').reset();setErr($('nT'),$('nTe'),'');nav('/tickets')};
 $('fNew').onsubmit=async e=>{
   e.preventDefault();
   const t=$('nT').value.trim();let bad=false;
@@ -588,7 +849,7 @@ $('fNew').onsubmit=async e=>{
   $('nBtn').disabled=true;
   try{
     await api('/tickets',{method:'POST',body:JSON.stringify({title:$('nT').value,description:$('nD').value,priority:$('nP').value})});
-    e.target.reset();toast('Ticket creado correctamente.','ok');go('tickets');
+    e.target.reset();toast('Ticket creado correctamente.','ok');nav('/tickets');
   }catch(x){toast(x.message,'err')}finally{$('nBtn').disabled=false}
 };
 
@@ -596,7 +857,7 @@ $('fNew').onsubmit=async e=>{
 $('rf').onclick=load;$('mine').onchange=load;
 $('fS').onchange=render;$('fP').onchange=render;
 $('fQ').oninput=()=>{$('gSearch').value=$('fQ').value;render()};
-$('gSearch').oninput=()=>{$('fQ').value=$('gSearch').value;if(view!=='tickets')go('tickets');else render()};
+$('gSearch').oninput=()=>{$('fQ').value=$('gSearch').value;if(view!=='tickets')nav('/tickets');else render()};
 
 async function load(){
   const q=new URLSearchParams();
@@ -618,13 +879,15 @@ function kpiCard(label,n,color,statusFilter,prioFilter){
 function render(){
   const k=$('kpis');clear(k);
   const c=s=>items.filter(t=>t.status===s).length;
-  k.append(kpiCard('Abiertos',c('OPEN')+c('REOPENED'),'#3b6ea5','OPEN'),
+  k.append(kpiCard('Abiertos',c('OPEN')+c('REOPENED'),'#3b6ea5','ABIERTOS'),
     kpiCard('En progreso',c('IN_PROGRESS'),'#6a5a9c','IN_PROGRESS'),
     kpiCard('Resueltos',c('RESOLVED'),'#3f8456','RESOLVED'),
-    kpiCard('Urgentes',items.filter(t=>t.priority==='URGENT'&&t.status!=='CLOSED'&&t.status!=='RESOLVED').length,'#b3402f','','URGENT'));
+    kpiCard('Urgentes',items.filter(t=>t.priority==='URGENT'&&t.status!=='CLOSED'&&t.status!=='RESOLVED').length,'#b3402f','ACTIVOS','URGENT'));
   const fs=$('fS').value,fp=$('fP').value,q=$('fQ').value.trim().toLowerCase();
   const list=items.filter(t=>{
-    if(fs&&t.status!==fs)return false;
+    if(fs==='ABIERTOS'){if(t.status!=='OPEN'&&t.status!=='REOPENED')return false}
+    else if(fs==='ACTIVOS'){if(t.status==='RESOLVED'||t.status==='CLOSED')return false}
+    else if(fs&&t.status!==fs)return false;
     if(fp&&t.priority!==fp)return false;
     if(q){const hay=[t.title,t.requester_name,t.requester_email,t.assignee_name,t.assignee_email,t.id,shortId(t.id)].join(' ').toLowerCase();if(!hay.includes(q))return false}
     return true;
@@ -636,8 +899,8 @@ function render(){
       h('div',{text:items.length?'Prueba quitando algún filtro.':'Cuando se cree un ticket aparecerá aquí.'})))));
   }
   for(const t of list){
-    const tr=h('tr',{tabindex:0,'aria-label':`Ticket ${shortId(t.id)}: ${t.title}`,onclick:()=>openDetail(t.id,tr),
-      onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail(t.id,tr)}}},
+    const tr=h('tr',{tabindex:0,'aria-label':`Ticket ${shortId(t.id)}: ${t.title}`,onclick:()=>openRow(t.id,tr),
+      onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRow(t.id,tr)}}},
       h('td',null,h('span',{class:'sid',text:shortId(t.id)})),
       h('td',{class:'ttl',text:t.title}),
       h('td',null,sBadge(t.status)),h('td',null,pBadge(t.priority)),
@@ -651,13 +914,22 @@ function render(){
 
 /* ---------- detalle ---------- */
 let lastFocus=null,curId=null;
+function openRow(id,from){lastFocus=from;detailBack=true;nav('/tickets/'+encodeURIComponent(id))}
+/* cierre iniciado por el usuario: Atras si la entrada la creamos nosotros, si no reemplazo */
+function closeDetailUI(){
+  if(parse().id){
+    if(detailBack){detailBack=false;history.back()}else location.replace('#/tickets');
+  }else closeDetail();
+}
 function closeDetail(silent){
   const r=$('dlgRoot');clear(r);curId=null;
   document.removeEventListener('keydown',dlgKeys);
   if(!silent&&lastFocus&&document.contains(lastFocus))lastFocus.focus();
 }
 function dlgKeys(e){
-  if(e.key==='Escape'){closeDetail();return}
+  if(e.key==='Escape'){
+    if(document.body.classList.contains('nav-open')){document.body.classList.remove('nav-open');$('menuBtn').setAttribute('aria-expanded','false');$('menuBtn').focus();return}
+    closeDetailUI();return}
   if(e.key!=='Tab')return;
   const p=document.querySelector('#dlgRoot .panel');if(!p)return;
   const f=[...p.querySelectorAll('button,select,textarea,input,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled);
@@ -672,8 +944,12 @@ async function openDetail(id,from){
     const t=await api('/tickets/'+encodeURIComponent(id));
     const staff=me.role!=='requester';let agents=[];
     if(staff)agents=await api('/users?role=agent').catch(()=>[]);
+    if(!tok||parse().id!==id)return;
     drawDetail(t,staff,agents);
-  }catch(x){toast(x.message,'err')}
+  }catch(x){
+    toast(x.message,'err');
+    if(tok&&parse().id===id&&curId!==id)location.replace('#/tickets');
+  }
 }
 function fld(label,content,forId){
   return h('div',{class:'fld'},forId?h('label',{for:forId,text:label}):h('div',{class:'fl',text:label}),content);
@@ -738,14 +1014,14 @@ function drawDetail(t,staff,agents){
     h('header',null,
       h('div',{class:'grow'},h('div',{class:'crumbs'},'Tickets / ',h('span',{class:'sid',text:shortId(t.id)})),h('h2',{id:'dT',text:t.title})),
       h('div',{class:'hacts'},acts,
-        h('button',{class:'btn sec ico',type:'button',id:'dClose','aria-label':'Cerrar detalle',onclick:()=>closeDetail()},icon(ICO_X)))),
+        h('button',{class:'btn sec ico',type:'button',id:'dClose','aria-label':'Cerrar detalle',onclick:()=>closeDetailUI()},icon(ICO_X)))),
     h('div',{class:'body'},
       staff?msgEl:null,
       h('div',{class:'fgrid'},fields),
       h('h3',{class:'sec',text:'Descripción'}),
       t.description?h('div',{class:'desc',text:t.description}):h('p',{class:'mut',text:'Sin descripción'}),
       h('h3',{class:'sec',text:`Actividad (${comments.length})`}),tl,fC));
-  const ov=h('div',{class:'overlay',onmousedown:e=>{if(e.target===ov)closeDetail()}},panel);
+  const ov=h('div',{class:'overlay',onmousedown:e=>{if(e.target===ov)closeDetailUI()}},panel);
   root.append(ov);
   document.removeEventListener('keydown',dlgKeys);document.addEventListener('keydown',dlgKeys);
   const f=keepFocus&&document.getElementById(keepFocus);
@@ -774,7 +1050,143 @@ async function loadUsers(){
   }catch(x){toast(x.message,'err')}
 }
 
-if(tok)start();
+/* ---------- sistema (admin): observabilidad ---------- */
+let sysT=null,sysTick=null,sysAt=0,sysBusy=false,sysData=null;
+function stopSys(){
+  if(sysT){clearInterval(sysT);sysT=null}
+  if(sysTick){clearInterval(sysTick);sysTick=null}
+  sysBusy=false;sysData=null;
+}
+function startSys(){
+  stopSys();sysAt=0;clear($('sysBody'));$('sysErr').classList.add('hide');$('sysAge').textContent='Cargando…';
+  sysT=setInterval(loadSys,5000);
+  sysTick=setInterval(paintAge,1000);
+  loadSys();
+}
+function paintAge(){
+  if(!sysAt)return;
+  $('sysAge').textContent='Actualizado hace '+Math.max(0,Math.round((Date.now()-sysAt)/1000))+' s';
+}
+async function loadSys(){
+  if(sysBusy||view!=='system'||!tok)return;
+  sysBusy=true;const myT=sysT;
+  const err=$('sysErr');
+  try{
+    const d=await api('/admin/system');
+    if(view!=='system'||!tok||myT!==sysT)return;
+    sysData=d;sysAt=Date.now();err.classList.add('hide');paintAge();drawSys(d);
+  }catch(x){
+    if(view!=='system'||!tok||myT!==sysT)return;
+    const m=x instanceof TypeError?'No se pudo conectar con el servidor. Se reintentará automáticamente.':x.message;
+    err.textContent='No se pudieron obtener las métricas del sistema: '+m;err.classList.remove('hide');
+  }finally{sysBusy=false}
+}
+$('sysRf').onclick=()=>{if(view==='system')loadSys()};
+
+const num=v=>(typeof v==='number'&&isFinite(v))?v:null;
+const nf=v=>num(v)===null?'n/d':v.toLocaleString();
+function dur(sec){
+  const s=num(sec);if(s===null)return 'n/d';
+  const d=Math.floor(s/86400),hh=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),r=Math.floor(s%60);
+  if(d)return d+' d '+hh+' h';
+  if(hh)return hh+' h '+m+' min';
+  if(m)return m+' min '+r+' s';
+  return r+' s';
+}
+function bar(pct,cls,mark){
+  const f=h('i'),b=h('div',{class:'bar '+(cls||''),'aria-hidden':'true'},f);
+  f.style.width=Math.max(0,Math.min(100,pct||0))+'%';
+  if(mark!=null){const k=h('b');k.style.left='calc('+Math.max(0,Math.min(100,mark))+'% - 1px)';b.append(k)}
+  return b;
+}
+const bcell=(pct,text,cls,mark)=>h('div',{class:'bcell'},bar(pct,cls,mark),h('span',{text}));
+function sCard(title,body){return h('section',{class:'sc','aria-label':title},h('h2',{text:title}),body)}
+function sTable(cap,heads,rows,emptyTxt){
+  if(!rows.length)return h('div',{class:'sb mut',text:emptyTxt});
+  return h('div',{class:'tw'},h('table',null,h('caption',{class:'sr',text:cap}),
+    h('thead',null,h('tr',null,heads.map(t=>h('th',{scope:'col',text:t})))),
+    h('tbody',null,rows.map(r=>h('tr',null,r.map(c=>h('td',null,c)))))));
+}
+function distBlock(map,labels,clsPrefix){
+  const keys=Object.keys(labels);Object.keys(map||{}).forEach(k=>{if(!keys.includes(k))keys.push(k)});
+  const mx=Math.max(1,...keys.map(k=>num((map||{})[k])||0));
+  return h('div',{class:'sb'},keys.map(k=>{
+    const n=num((map||{})[k])||0;
+    return h('div',{class:'brow'},h('span',{text:labels[k]||k}),bar(n/mx*100),h('span',{class:'n',text:n}));
+  }));
+}
+function kv(pairs){return h('dl',{class:'kv'},pairs.map(([a,b])=>[h('dt',{text:a}),h('dd',{text:b})]))}
+const PHASE={Running:'En ejecución',Pending:'Pendiente',Succeeded:'Completado',Failed:'Fallido',Unknown:'Desconocido'};
+function usageCls(p){return p>=100?'bad':p>=80?'warn':''}
+
+function drawSys(d){
+  const body=$('sysBody');clear(body);
+  const sv=d.service||{},cl=d.cluster||{},tk=d.tickets||{},nt=d.notifications||{},us=d.users||{};
+  const avail=!!cl.available;
+  const deps=cl.deployments||[],hpa=cl.hpa||[],pods=cl.pods||[];
+  const podsReady=pods.filter(p=>p.ready).length;
+  const dReady=deps.reduce((a,x)=>a+(num(x.ready)||0),0),dWant=deps.reduce((a,x)=>a+(num(x.desired)||0),0);
+  const bs=tk.by_status||{};
+  const open=(num(bs.OPEN)||0)+(num(bs.REOPENED)||0)+(num(bs.IN_PROGRESS)||0);
+
+  const k=(l,n,c)=>h('div',{class:'kpi st',style:c?'--k:'+c:null},h('span',{class:'n',text:n}),h('span',{class:'l',text:l}));
+  body.append(h('div',{class:'kpis',role:'group','aria-label':'Indicadores clave'},
+    k('Pods listos',avail?podsReady+' / '+pods.length:'n/d'),
+    k('Réplicas listas',avail?dReady+' / '+dWant:'n/d'),
+    k('Tickets abiertos',open,'#3b6ea5'),
+    k('Urgentes abiertos',nf(tk.open_urgent),'#b3402f'),
+    k('Avisos enviados',nf(nt.sent),'#3f8456'),
+    k('Avisos fallidos',nf(nt.failed),num(nt.failed)>0?'#b3402f':null)));
+
+  if(!avail)body.append(h('div',{class:'snote',role:'status',text:'Métricas del cluster no disponibles'}));
+  else{
+    const depRows=deps.map(x=>[x.name,String(num(x.desired)??'n/d'),
+      h('span',{class:(num(x.ready)<num(x.desired))?'pr-HIGH badge':'',text:String(num(x.ready)??'n/d')}),String(num(x.available)??'n/d')]);
+    const hpaRows=hpa.map(x=>{
+      const cur=num(x.cpu_current_pct),tg=num(x.cpu_target_pct),mn=num(x.min),mx=num(x.max),rc=num(x.current_replicas);
+      const scale=Math.max(100,cur||0,tg||0);
+      return [x.name,
+        cur===null?'n/d':bcell(cur/scale*100,cur+'% / '+(tg===null?'n/d':tg+'%'),usageCls(tg?cur/tg*100:0),tg===null?null:tg/scale*100),
+        (rc===null?'n/d':bcell(mx?rc/mx*100:0,rc+' (mín '+nf(mn)+', máx '+nf(mx)+')',rc>=mx&&mx?'warn':'')),
+        String(num(x.desired_replicas)??'n/d')];
+    });
+    body.append(h('div',{class:'sgrid'},
+      sCard('Despliegues',sTable('Despliegues',['Nombre','Deseado','Listo','Disponible'],depRows,'Sin despliegues.')),
+      sCard('Autoescalado (HPA)',sTable('Autoescalado',['Nombre','CPU actual / objetivo','Réplicas','Deseadas'],hpaRows,'Sin autoescaladores.'))));
+    const mxC=Math.max(1,...pods.map(p=>num(p.cpu_millicores)||0)),mxM=Math.max(1,...pods.map(p=>num(p.memory_mib)||0));
+    const podRows=pods.map(p=>{
+      const ph=p.phase,cls=ph==='Running'&&p.ready?'st-RESOLVED':ph==='Pending'?'st-REOPENED':ph==='Failed'?'pr-URGENT':'st-CLOSED';
+      return [h('span',{class:'sid',text:p.name}),p.app||'',
+        h('span',null,badge(cls,PHASE[ph]||ph||'n/d'),' ',h('span',{class:'mut',text:p.ready?'lista':'no lista'})),
+        String(num(p.restarts)??'n/d'),dur(p.age_seconds),
+        num(p.cpu_millicores)===null?'n/d':bcell(p.cpu_millicores/mxC*100,p.cpu_millicores+' m'),
+        num(p.memory_mib)===null?'n/d':bcell(p.memory_mib/mxM*100,p.memory_mib+' MiB')];
+    });
+    body.append(h('div',{class:'sgrid one'},sCard('Pods ('+(cl.namespace||'')+')',
+      sTable('Pods',['Nombre','App','Estado','Reinicios','Edad','CPU','Memoria'],podRows,'Sin pods.'))));
+  }
+
+  const lat=num(sv.avg_latency_ms),rq=num(sv.requests_total),e5=num(sv.errors_5xx);
+  body.append(h('div',{class:'sgrid'},
+    sCard('Tickets por estado',distBlock(bs,STATUS)),
+    sCard('Tickets por prioridad',distBlock(tk.by_priority,PRIO))));
+  body.append(h('div',{class:'sgrid'},
+    sCard('Notificaciones',h('div',{class:'sb'},kv([['Total',nf(nt.total)],['Enviadas',nf(nt.sent)],['Fallidas',nf(nt.failed)],
+      ['Último envío',nt.last_sent_at?fmt(nt.last_sent_at):'n/d']]))),
+    sCard('Usuarios por rol',h('div',null,distBlock(us.by_role,ROLES),h('div',{class:'sb',style:'padding-top:0'},kv([['Total',nf(us.total)]]))))));
+  body.append(h('div',{class:'sgrid'},
+    sCard('Tickets',h('div',{class:'sb'},kv([['Total',nf(tk.total)],['Creados en 24 h',nf(tk.created_last_24h)],
+      ['Resolución media',num(tk.avg_resolution_hours)===null?'n/d':tk.avg_resolution_hours.toFixed(1)+' h']]))),
+    sCard('Esta instancia',h('div',{class:'sb'},kv([['Pod',sv.pod||'n/d'],['Tiempo activo',dur(sv.uptime_seconds)],
+      ['Peticiones',nf(rq)],['Errores 5xx',nf(e5)+(rq&&e5!==null?' ('+(e5/rq*100).toFixed(2)+'%)':'')],
+      ['Latencia media',lat===null?'n/d':lat.toFixed(1)+' ms']])))));
+}
+
+{
+  const h0=location.hash;
+  if(tok&&(h0===''||h0==='#'||h0==='#/'))location.replace('#/tickets');
+  else route();
+}
 </script>
 </body>
 </html>
