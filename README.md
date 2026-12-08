@@ -227,21 +227,21 @@ obtener. La consulta a AWS Budgets y GitHub Actions en un repositorio público n
 `python3 scripts/update-costs.py`.
 
 <!-- COSTOS-DIARIOS:INICIO -->
-Última actualización automática: 2026-12-08 02:18 UTC, con el presupuesto de AWS Budgets (consulta sin costo).
+Última actualización automática: 2026-12-08 23:41 UTC, con el presupuesto de AWS Budgets (consulta sin costo).
 
 | Dato | Valor |
 |---|---|
-| Gasto acumulado del mes | 0.0480 USD |
-| Gasto estimado de hoy | 0.0310 USD |
-| Pronóstico del mes | 0.1020 USD |
+| Gasto acumulado del mes | 0.1330 USD |
+| Gasto estimado de hoy | 0.1160 USD |
+| Pronóstico del mes | 0.1730 USD |
 | Límite del presupuesto | 25.00 USD |
-| Porcentaje del límite usado | 0.19 % |
+| Porcentaje del límite usado | 0.53 % |
 
 Últimos 7 días:
 
 | Fecha (UTC) | Gasto del día (USD) | Acumulado del mes (USD) |
 |---|---|---|
-| 2026-12-08 | 0.0310 | 0.0480 |
+| 2026-12-08 | 0.1160 | 0.1330 |
 | 2026-12-07 | 0.0170 | 0.0170 |
 
 AWS actualiza el presupuesto con un retraso de varias horas, por lo que el gasto de un día puede ajustarse al siguiente. El primer registro de cada mes muestra todo lo acumulado desde el día 1. Historial completo: `docs/evidencias/costos-diarios.csv`.
