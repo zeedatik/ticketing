@@ -43,7 +43,8 @@ metadata:
   namespace: mesa-ayuda
   labels: { app: tickets-service }
 spec:
-  replicas: 1          # el HPA lleva a 2-6; arrancar con 1 evita carreras al crear las tablas
+  # replicas lo administra el HPA (2 a 6); no se fija aqui para que un redespliegue no lo reinicie a 1.
+  # La migracion del esquema esta protegida por un candado de PostgreSQL, asi que varias replicas pueden arrancar a la vez.
   revisionHistoryLimit: 3
   strategy:
     type: RollingUpdate
