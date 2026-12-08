@@ -15,3 +15,5 @@ enable_eks              = false
 
 # Repositorio autorizado para el seguimiento diario de costos (GitHub Actions por OIDC). Vacio = no se crea el rol.
 github_repo = "usuario/repositorio"
+github_owner_id = "ID-numerico-del-dueno"   # gh api repos/usuario/repo --jq .owner.id
+github_repo_id  = "ID-numerico-del-repo"    # gh api repos/usuario/repo --jq .id

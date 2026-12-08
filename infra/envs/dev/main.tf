@@ -85,12 +85,14 @@ module "app_user" {
 # Seguimiento diario de costos: rol de solo lectura del presupuesto que asume el flujo de GitHub Actions por OIDC.
 # Solo se crea si se define github_repo.
 module "github_cost_reporter" {
-  count       = var.github_repo == "" ? 0 : 1
-  source      = "../../modules/github_cost_reporter"
-  project     = var.project
-  env         = var.env
-  github_repo = var.github_repo
-  budget_name = module.budget.budget_name
+  count           = var.github_repo == "" ? 0 : 1
+  source          = "../../modules/github_cost_reporter"
+  project         = var.project
+  env             = var.env
+  github_repo     = var.github_repo
+  github_owner_id = var.github_owner_id
+  github_repo_id  = var.github_repo_id
+  budget_name     = module.budget.budget_name
 }
 
 check "remitente_ses_verificado" {

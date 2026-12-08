@@ -10,6 +10,16 @@ resource "aws_iam_openid_connect_provider" "github" {
   tags           = { Phase = "F5" }
 }
 
+locals {
+  owner = split("/", var.github_repo)[0]
+  repo  = split("/", var.github_repo)[1]
+  # GitHub emite el sujeto con los IDs numericos: repo:dueno@ID/repo@ID:ref:refs/heads/main (inmutable).
+  # Si no se indican los IDs se usa el formato antiguo por nombre.
+  oidc_subject = (var.github_owner_id != "" && var.github_repo_id != ""
+    ? "repo:${local.owner}@${var.github_owner_id}/${local.repo}@${var.github_repo_id}:ref:refs/heads/main"
+  : "repo:${var.github_repo}:ref:refs/heads/main")
+}
+
 data "aws_iam_policy_document" "trust" {
   statement {
     sid     = "SoloElRepositorioDelProyecto"
@@ -26,7 +36,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values   = [local.oidc_subject]
     }
   }
 }

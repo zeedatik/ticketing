@@ -27,6 +27,16 @@ variable "github_repo" {
   type        = string
   default     = ""
 }
+variable "github_owner_id" {
+  description = "ID numerico (publico) del dueno del repositorio; se obtiene con: gh api repos/usuario/repo --jq .owner.id"
+  type        = string
+  default     = ""
+}
+variable "github_repo_id" {
+  description = "ID numerico (publico) del repositorio; se obtiene con: gh api repos/usuario/repo --jq .id"
+  type        = string
+  default     = ""
+}
 variable "ses_domain" {
   description = "Dominio propio verificado en SES con DKIM (vacio = no usar)"
   type        = string
