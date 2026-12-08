@@ -7,7 +7,7 @@ Sistemas Distribuidos, grupo 7CV1, semestre 27/1. ESCOM, IPN. Tema 9 de la convo
 | Repositorio | https://github.com/zeedatik/ticketing |
 | Sitio en producción | https://redesnoc-alert.xyz |
 | Fecha de corte de este reporte | 7 de diciembre de 2026 |
-| Integrantes | [Completar por el equipo: nombre y boleta de cada integrante] |
+| Integrantes | Rangel Mata Jose Luis, boleta 2023630577. [Agregar al resto del equipo: nombre y boleta] |
 
 **Cómo leer este reporte.** El servidor es Ubuntu Server y no tiene interfaz gráfica, así que las evidencias no son capturas del
 panel de AWS sino **salidas de comandos guardadas como texto en `docs/evidencias/`**. Cada afirmación indica el archivo que la
@@ -386,7 +386,7 @@ Pendientes que **no se pueden resolver desde el servidor** porque dependen de la
 
 | Integrante | Responsabilidad principal | Evidencia (commits o archivos) |
 |---|---|---|
-| [Completar] | [Completar] | [Completar] |
+| Rangel Mata Jose Luis (2023630577) | Dirección técnica y operación: cuenta y presupuesto de AWS, aplicación de la infraestructura con Terraform, servidor y red (k3s, dominio y túnel de Cloudflare), endurecimiento del servidor y validación de los resultados. [Revisar y ajustar a la aportación real] | Cuenta de GitHub `zeedatik` (autora de los commits del repositorio, salvo los del bot de costos); ejecución de `terraform apply` y de los scripts de `scripts/` en el servidor; configuración de Cloudflare y del dominio; ver `docs/bitacora.md` |
 | [Completar] | [Completar] | [Completar] |
 | [Completar] | [Completar] | [Completar] |
 
