@@ -77,6 +77,8 @@ confirmarlas con su usuario de Git, porque el historial se revisa.
   costos del README y `docs/evidencias/costos-diarios.csv`. Usa un rol de solo lectura de un unico presupuesto, que solo este repositorio
   puede asumir por OIDC (sin llaves ni tokens guardados). La consulta no tiene costo.
 
+- **Cloudflare:** se activaron Always Use HTTPS (http responde 301 hacia https), la regla de tasa `limite-auth` sobre `/api/v1/auth/*` y Bot Fight Mode.
+
 ## Pendiente
 - Reporte final: tabla de contribucion individual, tabla de costos con la calculadora de AWS y resultados de los SLOs.
 - Commits de todos los integrantes del equipo.
