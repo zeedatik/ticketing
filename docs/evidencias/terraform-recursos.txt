@@ -1,5 +1,5 @@
 # Infraestructura como codigo: recursos gestionados por Terraform (cantidad por tipo)
-# Generado: 2026-12-08T02:19:49Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:32:01Z  |  Comando: bash scripts/collect-evidence.sh
 
    6 aws_subnet
    6 aws_route_table_association

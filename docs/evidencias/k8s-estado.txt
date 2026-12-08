@@ -1,5 +1,5 @@
 # Estado de Kubernetes (k3s) del namespace mesa-ayuda
-# Generado: 2026-12-08T02:19:49Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:32:02Z  |  Comando: bash scripts/collect-evidence.sh
 
 Server Version: v1.37.3+k3s1
 NAME         STATUS   ROLES           AGE   VERSION
@@ -64,6 +64,6 @@ NAME                                     CPU(cores)   MEMORY(bytes)
 frontend-68f68d8c4-mkbwk                 1m           7Mi             
 frontend-68f68d8c4-w8kmm                 1m           7Mi             
 notifications-service-7fbffff96c-h2kll   1m           43Mi            
-postgres-0                               14m          47Mi            
+postgres-0                               13m          47Mi            
 tickets-service-749ccd4d8-qm2tb          3m           67Mi            
 tickets-service-749ccd4d8-znhxf          3m           67Mi            

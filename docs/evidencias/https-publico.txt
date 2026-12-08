@@ -1,5 +1,5 @@
 # Sitio publico: HTTPS, cabeceras y comportamiento de la API
-# Generado: 2026-12-08T02:19:51Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:32:04Z  |  Comando: bash scripts/collect-evidence.sh
 
 ## Certificado y version de TLS
 SSL connection using TLSv1.3 / AEAD-CHACHA20-POLY1305-SHA256 / [blank] / UNDEF
@@ -33,5 +33,5 @@ docs local (sin cabecera Cloudflare): 200  (200 esperado)
 docs con cabecera Cloudflare        : 404  (404 esperado)
 metodo TRACE                        : 405  (405 esperado)
 archivo oculto /.env                : 404  (404 esperado)
-25 peticiones seguidas a /api/v1/auth/*  : 404 404 404 404 404 404 404 404 404 404 404 404 404 404 404 404 404 404 429 429 404 429 404 429 404 
+25 peticiones seguidas a /api/v1/auth/*  : 404 404 404 404 404 404 404 404 404 404 404 404 404 404 404 404 404 404 429 404 429 429 429 429 404 
 (las respuestas 404 son esperadas porque la ruta no existe; los 429 demuestran que el limite de 10 por minuto por IP se activa)

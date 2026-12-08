@@ -40,7 +40,7 @@ Resultados medidos el 7 de diciembre de 2026:
 | Criterio de la rúbrica | Pts | Estado | Dónde se sustenta |
 |---|---|---|---|
 | Arquitectura y decisiones justificadas (Fases 1 a 4) | 20 | Cumplido, con una limitación declarada: los datos no están particionados ni replicados (sección 2.3) | Secciones 2 y 3, `docs/arquitectura.md` |
-| Seguridad: IAM mínimo, red segmentada, cifrado y secretos (Fase 5) | 15 | Cumplido. Quedan tres activaciones en el panel de Cloudflare a cargo del responsable de la cuenta (sección 11) | Sección 4 |
+| Seguridad: IAM mínimo, red segmentada, cifrado y secretos (Fase 5) | 15 | Cumplido. Redirección a HTTPS y regla de tasa de Cloudflare activas; falta confirmar Bot Fight Mode (sección 11) | Sección 4 |
 | Microservicios en Kubernetes con observabilidad (Fase 7) | 25 | Cumplido | Sección 2.3 (F7) |
 | Escalabilidad y resiliencia demostradas | 15 | Cumplido: prueba de carga y failover medidos | Sección 5 |
 | Reporte final y bitácora en Git | 10 | Parcial: este reporte y `docs/bitacora.md` están listos; falta que todos los integrantes tengan commits propios | Sección 11 |
@@ -173,7 +173,7 @@ permiso de solo lectura limitado al namespace y de la base de datos.
 | Contenedores | Sin root, sistema de archivos de solo lectura (salvo PostgreSQL), todas las capacidades retiradas, sin escalada de privilegios, perfil seccomp, límites de CPU y memoria | `seguridad-k8s.txt` |
 | Aplicación | Validación del JWT de Cognito (firma, emisor, audiencia, expiración), autorización por rol en el servidor, consultas parametrizadas, mensajes de error genéricos, escape del contenido de usuario en el front, CSP con hash del script | `https-publico.txt`, `web-resultado-final.txt` |
 | Identidad | Contraseña mínima de 8 caracteres con mayúscula, minúscula y número; el login no revela qué correos existen (`PreventUserExistenceErrors`); MFA apagado por decisión de alcance | `cognito-ses.txt` |
-| Borde web | Límites de tasa por IP (más estrictos en login y registro), documentación de la API no pública, bloqueo de IPs (`frontend/blocklist.conf`), métodos y archivos ocultos rechazados | `https-publico.txt` |
+| Borde web | Redirección obligatoria de http a https (Always Use HTTPS de Cloudflare), regla de tasa de Cloudflare `limite-auth` sobre `/api/v1/auth/*` (5 peticiones por 10 s por IP, bloqueo de 10 s), límites de tasa por IP en nginx (más estrictos en login y registro), documentación de la API no pública, bloqueo de IPs (`frontend/blocklist.conf`), métodos y archivos ocultos rechazados | `https-publico.txt` y panel de Cloudflare (Security, Security rules) |
 | Servidor | SSH solo con llave, sin root, 3 intentos, solo el usuario administrador; fail2ban; firewall con límite de conexiones por IP; actualizaciones automáticas de seguridad; arranque automático de todos los servicios | `hardening-host.txt` |
 | Auditoría | CloudTrail activo con validación de integridad de los archivos de registro | `cifrado-auditoria.txt` |
 | Costos | Alertas de presupuesto al 50, 80 y 100 % del gasto real y al 100 % del pronóstico | `presupuesto-alertas.txt` |
@@ -376,8 +376,7 @@ Pendientes que **no se pueden resolver desde el servidor** porque dependen de la
 
 | Pendiente | Responsable | Impacto |
 |---|---|---|
-| Activar **Always Use HTTPS** en Cloudflare (hoy `http://` responde 200 sin redirigir; ver `https-publico.txt`) | Dueño de la cuenta de Cloudflare | El servidor ya envía HSTS y `upgrade-insecure-requests`; falta la redirección en el borde |
-| Activar **Bot Fight Mode** y la regla de tasa sobre `/api/v1/auth/*` en Cloudflare | Dueño de la cuenta de Cloudflare | Protección adicional; nginx ya limita el login por IP |
+| Confirmar que **Bot Fight Mode** está activado (Security, Settings). No se puede comprobar desde fuera | Dueño de la cuenta de Cloudflare | Protección adicional contra bots; la regla de tasa y la redirección a HTTPS ya están activas |
 | MFA en las cuentas de Porkbun, Cloudflare y AWS, y renovación automática del dominio | Dueños de cada cuenta | Protege contra la toma de cuentas |
 | Exportar la estimación de la calculadora de AWS (sección 6) | Equipo | Requisito de la convocatoria |
 | Commits propios de todos los integrantes en este repositorio | Equipo | Requisito: el historial se revisa |

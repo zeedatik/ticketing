@@ -1,5 +1,5 @@
 # Costos reales del mes en curso y recursos facturables
-# Generado: 2026-12-08T02:19:30Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:31:43Z  |  Comando: bash scripts/collect-evidence.sh
 
 ## Cost Explorer: del 2026-12-01 al 2026-12-08, por servicio (USD)
 --------------------------------------------------------

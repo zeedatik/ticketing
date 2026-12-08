@@ -1,5 +1,5 @@
 # IAM de minimo privilegio del usuario de la aplicacion
-# Generado: 2026-12-08T02:19:25Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:31:38Z  |  Comando: bash scripts/collect-evidence.sh
 
 ## Politica en linea (lo unico que puede hacer la aplicacion)
 {

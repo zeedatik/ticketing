@@ -1,5 +1,5 @@
 # Identidad (Cognito) y correo (SES)
-# Generado: 2026-12-08T02:19:37Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:31:49Z  |  Comando: bash scripts/collect-evidence.sh
 
 ## Cognito: politica de contrasenas, MFA y verificacion de correo
 {
