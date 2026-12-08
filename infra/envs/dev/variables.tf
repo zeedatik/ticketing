@@ -22,6 +22,11 @@ variable "ses_verified_emails" {
   description = "Correos del equipo/profesor para verificar en SES Sandbox"
   type        = list(string)
 }
+variable "github_repo" {
+  description = "Repositorio (usuario/repositorio) autorizado para el seguimiento diario de costos; vacio = no se crea el rol"
+  type        = string
+  default     = ""
+}
 variable "ses_domain" {
   description = "Dominio propio verificado en SES con DKIM (vacio = no usar)"
   type        = string

@@ -82,6 +82,17 @@ module "app_user" {
   ses_from_emails = distinct(concat([var.ses_from_email], var.ses_extra_from_emails))
 }
 
+# Seguimiento diario de costos: rol de solo lectura del presupuesto que asume el flujo de GitHub Actions por OIDC.
+# Solo se crea si se define github_repo.
+module "github_cost_reporter" {
+  count       = var.github_repo == "" ? 0 : 1
+  source      = "../../modules/github_cost_reporter"
+  project     = var.project
+  env         = var.env
+  github_repo = var.github_repo
+  budget_name = module.budget.budget_name
+}
+
 check "remitente_ses_verificado" {
   assert {
     condition     = contains(var.ses_verified_emails, var.ses_from_email) || (var.ses_domain != "" && endswith(var.ses_from_email, "@${var.ses_domain}"))

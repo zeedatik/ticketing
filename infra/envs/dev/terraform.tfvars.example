@@ -12,3 +12,6 @@ enable_nat_gateway      = false
 enable_rds              = false
 enable_rds_read_replica = false
 enable_eks              = false
+
+# Repositorio autorizado para el seguimiento diario de costos (GitHub Actions por OIDC). Vacio = no se crea el rol.
+github_repo = "usuario/repositorio"

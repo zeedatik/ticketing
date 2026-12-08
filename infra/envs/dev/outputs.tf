@@ -20,3 +20,4 @@ output "aws_region" { value = var.aws_region }
 output "sqs_queue_url_mvp" { value = module.messaging.sqs_queue_url }
 output "app_iam_user" { value = module.app_user.iam_user_name }
 output "ses_dkim_tokens" { value = module.messaging.ses_dkim_tokens }
+output "cost_reporter_role_arn" { value = var.github_repo == "" ? null : module.github_cost_reporter[0].role_arn }
