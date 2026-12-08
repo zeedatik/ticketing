@@ -1,0 +1,64 @@
+name: Seguimiento diario de costos
+
+on:
+  schedule:
+    - cron: "30 12 * * *"      # 12:30 UTC = 06:30 en la Ciudad de Mexico
+  workflow_dispatch:           # tambien se puede lanzar a mano desde la pestana Actions
+
+permissions:
+  contents: write              # guardar el historial y el README
+  id-token: write              # pedir el token OIDC con el que AWS entrega credenciales temporales
+
+concurrency:
+  group: costos-diarios
+  cancel-in-progress: false
+
+jobs:
+  costos:
+    if: github.repository == 'zeedatik/ticketing'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Obtener credenciales temporales de AWS por OIDC (no hay secretos guardados)
+        env:
+          ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ROLE_ARN" ]; then echo "Falta la variable de repositorio AWS_ROLE_ARN"; exit 1; fi
+          echo "::add-mask::$ROLE_ARN"
+          JWT=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r '.value')
+          echo "::add-mask::$JWT"
+          CREDS=$(aws sts assume-role-with-web-identity --role-arn "$ROLE_ARN" \
+                  --role-session-name costos-diarios --web-identity-token "$JWT" \
+                  --duration-seconds 900 --output json)
+          for k in AccessKeyId SecretAccessKey SessionToken; do
+            echo "::add-mask::$(echo "$CREDS" | jq -r ".Credentials.$k")"
+          done
+          {
+            echo "AWS_ACCESS_KEY_ID=$(echo "$CREDS" | jq -r '.Credentials.AccessKeyId')"
+            echo "AWS_SECRET_ACCESS_KEY=$(echo "$CREDS" | jq -r '.Credentials.SecretAccessKey')"
+            echo "AWS_SESSION_TOKEN=$(echo "$CREDS" | jq -r '.Credentials.SessionToken')"
+            echo "AWS_DEFAULT_REGION=us-east-1"
+          } >> "$GITHUB_ENV"
+
+      - name: Consultar el gasto y actualizar el reporte
+        run: |
+          set -euo pipefail
+          ACC=$(aws sts get-caller-identity --query Account --output text)
+          echo "::add-mask::$ACC"
+          python3 scripts/update-costs.py --account "$ACC"
+
+      - name: Guardar los cambios en el repositorio
+        run: |
+          set -euo pipefail
+          git config user.name "costos-bot"
+          git config user.email "costos-bot@users.noreply.github.com"
+          git add README.md docs/evidencias/costos-diarios.csv
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "chore(costos): actualizacion diaria del gasto de AWS"
+          git pull --rebase origin main
+          git push origin HEAD:main
