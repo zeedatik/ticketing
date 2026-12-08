@@ -224,7 +224,7 @@ obtener. La consulta a AWS Budgets y GitHub Actions en un repositorio público n
 `python3 scripts/update-costs.py`.
 
 <!-- COSTOS-DIARIOS:INICIO -->
-Última actualización automática: 2026-12-08 02:15 UTC, con el presupuesto de AWS Budgets (consulta sin costo).
+Última actualización automática: 2026-12-08 02:18 UTC, con el presupuesto de AWS Budgets (consulta sin costo).
 
 | Dato | Valor |
 |---|---|
