@@ -24,14 +24,19 @@ jobs:
 
       - name: Obtener credenciales temporales de AWS por OIDC (no hay secretos guardados)
         env:
-          ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}   # secret: GitHub lo oculta en todos los registros
         run: |
           set -euo pipefail
-          if [ -z "$ROLE_ARN" ]; then echo "Falta la variable de repositorio AWS_ROLE_ARN"; exit 1; fi
+          if [ -z "$ROLE_ARN" ]; then echo "Falta el secret de repositorio AWS_ROLE_ARN"; exit 1; fi
           echo "::add-mask::$ROLE_ARN"
+          echo "::add-mask::$(echo "$ROLE_ARN" | cut -d: -f5)"   # el ID de cuenta no debe aparecer en ningun registro
           JWT=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
                 "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r '.value')
           echo "::add-mask::$JWT"
+          # Diagnostico: datos NO secretos del token (emisor, audiencia, sujeto) que AWS compara con la confianza del rol
+          P=$(echo "$JWT" | cut -d. -f2 | tr '_-' '/+')
+          while [ $(( ${#P} % 4 )) -ne 0 ]; do P="${P}="; done
+          echo "Datos del token: $(echo "$P" | base64 -d | jq -c '{iss,aud,sub}')"
           CREDS=$(aws sts assume-role-with-web-identity --role-arn "$ROLE_ARN" \
                   --role-session-name costos-diarios --web-identity-token "$JWT" \
                   --duration-seconds 900 --output json)
