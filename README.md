@@ -1,13 +1,16 @@
 # Mesa de Ayuda: reporte final del Proyecto Integrador en la Nube
 
-Sistemas Distribuidos, grupo 7CV1, semestre 27/1. ESCOM, IPN. Tema 9 de la convocatoria: mesa de ayuda (tickets) con notificaciones.
-
 | | |
 |---|---|
+| Institución | Instituto Politécnico Nacional (IPN) |
+| Escuela | Escuela Superior de Cómputo (ESCOM) |
+| Materia | Sistemas Distribuidos, grupo 7CV1 (semestre 27/1) |
+| Docente | Rodrigo Ojeda Santillán |
+| Proyecto | Tema 9 de la convocatoria: mesa de ayuda (tickets) con notificaciones |
+| Integrantes | Rangel Mata Jose Luis (zeedatik), boleta 2023630577 |
 | Repositorio | https://github.com/zeedatik/ticketing |
 | Sitio en producción | https://redesnoc-alert.xyz |
-| Fecha de corte de este reporte | 7 de diciembre de 2026 |
-| Integrantes | Rangel Mata Jose Luis, boleta 2023630577. [Agregar al resto del equipo: nombre y boleta] |
+| Fecha de corte de este reporte | 8 de diciembre de 2026 |
 
 **Cómo leer este reporte.** El servidor es Ubuntu Server y no tiene interfaz gráfica, así que las evidencias no son capturas del
 panel de AWS sino **salidas de comandos guardadas como texto en `docs/evidencias/`**. Cada afirmación indica el archivo que la
@@ -43,14 +46,14 @@ Resultados medidos el 7 de diciembre de 2026:
 | Seguridad: IAM mínimo, red segmentada, cifrado y secretos (Fase 5) | 15 | Cumplido. Redirección a HTTPS, regla de tasa y Bot Fight Mode activos en Cloudflare (sección 4) | Sección 4 |
 | Microservicios en Kubernetes con observabilidad (Fase 7) | 25 | Cumplido | Sección 2.3 (F7) |
 | Escalabilidad y resiliencia demostradas | 15 | Cumplido: prueba de carga y failover medidos | Sección 5 |
-| Reporte final y bitácora en Git | 10 | Parcial: este reporte y `docs/bitacora.md` están listos; falta que todos los integrantes tengan commits propios | Sección 11 |
+| Reporte final y bitácora en Git | 10 | Parcial: este reporte y `docs/bitacora.md` están listos; falta incorporar a los demás integrantes del equipo con sus commits propios | Sección 11 |
 | Exposición y preguntas individuales | 10 | Del equipo | |
 | Fases y checkpoints a tiempo | 5 | Del equipo | |
 
 Requisitos técnicos de la sección 4 de la convocatoria: alertas de presupuesto (obligatorio): **cumplido**
 (`docs/evidencias/presupuesto-alertas.txt`). Infraestructura como código (puntos extra): **cumplido** (Terraform).
 Diagrama de arquitectura: **cumplido** (sección 2.1). README con pasos exactos de despliegue: **cumplido** (sección 8).
-Tabla de costos con la calculadora del proveedor: **parcial** (sección 6). Repositorio con commits de todos: **parcial**.
+Tabla de costos con la calculadora del proveedor: **parcial** (sección 6). Repositorio con commits de todos los integrantes: **parcial** (hoy hay un solo integrante registrado).
 
 ---
 
@@ -378,16 +381,13 @@ Pendientes que **no se pueden resolver desde el servidor** porque dependen de la
 |---|---|---|
 | MFA en las cuentas de Porkbun, Cloudflare y AWS, y renovación automática del dominio | Dueños de cada cuenta | Protege contra la toma de cuentas |
 | Exportar la estimación de la calculadora de AWS (sección 6) | Equipo | Requisito de la convocatoria |
-| Commits propios de todos los integrantes en este repositorio | Equipo | Requisito: el historial se revisa |
-| Completar integrantes y la tabla de contribución individual | Equipo | Requisito del reporte |
+| Incorporar a los demás integrantes del equipo (la convocatoria pide de 3 a 4): sus datos, su fila de contribución y commits propios en este repositorio | Equipo | Requisito: el historial se revisa |
 
 ### Tabla de contribución individual
 
 | Integrante | Responsabilidad principal | Evidencia (commits o archivos) |
 |---|---|---|
-| Rangel Mata Jose Luis (2023630577) | Dirección técnica y operación: cuenta y presupuesto de AWS, aplicación de la infraestructura con Terraform, servidor y red (k3s, dominio y túnel de Cloudflare), endurecimiento del servidor y validación de los resultados. [Revisar y ajustar a la aportación real] | Cuenta de GitHub `zeedatik` (autora de los commits del repositorio, salvo los del bot de costos); ejecución de `terraform apply` y de los scripts de `scripts/` en el servidor; configuración de Cloudflare y del dominio; ver `docs/bitacora.md` |
-| [Completar] | [Completar] | [Completar] |
-| [Completar] | [Completar] | [Completar] |
+| Rangel Mata Jose Luis (zeedatik) | Dirección técnica y operación: cuenta y presupuesto de AWS, aplicación de la infraestructura con Terraform, servidor y red (k3s, dominio y túnel de Cloudflare), endurecimiento del servidor y validación de los resultados. [Revisar y ajustar a la aportación real] | Commits del repositorio (cuenta de GitHub `zeedatik`), salvo los del bot de costos; ejecución de `terraform apply` y de los scripts de `scripts/` en el servidor; configuración de Cloudflare y del dominio; ver `docs/bitacora.md` |
 
 ---
 
