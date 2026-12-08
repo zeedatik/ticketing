@@ -216,6 +216,34 @@ presupuesto de 25 USD (`costos-reales.txt`, `presupuesto-alertas.txt`). Ningún 
 unas centésimas de dólar a RDS aunque no existe ninguna base de datos de ese servicio, probablemente por uso residual de la cuenta
 antes de este proyecto.
 
+**Seguimiento diario del costo (automático).** Un flujo de GitHub Actions (`.github/workflows/costos.yml`) consulta cada día el
+gasto del presupuesto de AWS, agrega una fila a `docs/evidencias/costos-diarios.csv` y reescribe el bloque siguiente, sin
+intervención humana. No guarda llaves ni tokens: asume por OIDC un rol de solo lectura de un único presupuesto
+(`infra/modules/github_cost_reporter`), con credenciales temporales de 15 minutos que solo este repositorio y su rama `main` pueden
+obtener. La consulta a AWS Budgets y GitHub Actions en un repositorio público no tienen costo. Para ejecutarlo a mano:
+`python3 scripts/update-costs.py`.
+
+<!-- COSTOS-DIARIOS:INICIO -->
+Última actualización automática: 2026-12-08 02:15 UTC, con el presupuesto de AWS Budgets (consulta sin costo).
+
+| Dato | Valor |
+|---|---|
+| Gasto acumulado del mes | 0.0480 USD |
+| Gasto estimado de hoy | 0.0310 USD |
+| Pronóstico del mes | 0.1020 USD |
+| Límite del presupuesto | 25.00 USD |
+| Porcentaje del límite usado | 0.19 % |
+
+Últimos 7 días:
+
+| Fecha (UTC) | Gasto del día (USD) | Acumulado del mes (USD) |
+|---|---|---|
+| 2026-12-08 | 0.0310 | 0.0480 |
+| 2026-12-07 | 0.0170 | 0.0170 |
+
+AWS actualiza el presupuesto con un retraso de varias horas, por lo que el gasto de un día puede ajustarse al siguiente. El primer registro de cada mes muestra todo lo acumulado desde el día 1. Historial completo: `docs/evidencias/costos-diarios.csv`.
+<!-- COSTOS-DIARIOS:FIN -->
+
 **Costo mensual estimado** de la arquitectura desplegada (precios públicos de AWS; **validar con la calculadora de AWS**):
 
 | Concepto | Estimado mensual |
@@ -298,6 +326,7 @@ Todas están en `docs/evidencias/`. Las marcadas con el script se regeneran con
 | Alertas de presupuesto | `presupuesto-alertas.txt` | `collect-evidence.sh` |
 | IAM de mínimo privilegio | `iam-minimo-privilegio.txt` | `collect-evidence.sh` |
 | Costos reales y recursos facturables en cero | `costos-reales.txt` | `collect-evidence.sh` |
+| Costo diario acumulado, actualizado solo | `costos-diarios.csv` y la sección 6 | Flujo `.github/workflows/costos.yml` o `python3 scripts/update-costs.py` |
 | Cognito y SES (DKIM, sandbox, política de contraseñas) | `cognito-ses.txt` | `collect-evidence.sh` |
 | Cifrado en reposo y auditoría | `cifrado-auditoria.txt` | `collect-evidence.sh` |
 | Infraestructura como código | `terraform-recursos.txt` | `collect-evidence.sh` |

@@ -73,6 +73,10 @@ confirmarlas con su usuario de Git, porque el historial se revisa.
 - **Operacion sin supervision:** se verifico que tras un reinicio arrancan solos k3s, Docker, cloudflared, fail2ban, el firewall y SSH,
   que el registro de imagenes conserva sus datos y que no hay reinicio automatico por actualizaciones.
 
+- **Costos que se actualizan solos:** un flujo diario de GitHub Actions lee el gasto del presupuesto de AWS y reescribe la seccion de
+  costos del README y `docs/evidencias/costos-diarios.csv`. Usa un rol de solo lectura de un unico presupuesto, que solo este repositorio
+  puede asumir por OIDC (sin llaves ni tokens guardados). La consulta no tiene costo.
+
 ## Pendiente
 - Reporte final: tabla de contribucion individual, tabla de costos con la calculadora de AWS y resultados de los SLOs.
 - Commits de todos los integrantes del equipo.
