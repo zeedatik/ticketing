@@ -1,5 +1,5 @@
 # Costos reales del mes en curso y recursos facturables
-# Generado: 2026-12-07T13:47:03Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:19:30Z  |  Comando: bash scripts/collect-evidence.sh
 
 ## Cost Explorer: del 2026-12-01 al 2026-12-08, por servicio (USD)
 --------------------------------------------------------
@@ -8,13 +8,16 @@
 |              Servicio               |      USD       |
 +-------------------------------------+----------------+
 |  AWS CloudTrail                     |  0             |
+|  AWS Cost Explorer                  |  0.03          |
 |  AWS Glue                           |  0             |
-|  AWS Key Management Service         |  0             |
+|  AWS Key Management Service         |  0.02016129    |
+|  Amazon Cognito                     |  0             |
 |  Amazon Relational Database Service |  0.0171571008  |
+|  Amazon Simple Email Service        |  0.00064       |
 |  Amazon Simple Notification Service |  0             |
 |  Amazon Simple Queue Service        |  0             |
-|  Amazon Simple Storage Service      |  0.0000928     |
-|  Tax                                |  0             |
+|  Amazon Simple Storage Service      |  0.000466      |
+|  Tax                                |  0.01          |
 +-------------------------------------+----------------+
 
 ## Recursos de AWS que cuestan dinero si se dejan encendidos (todos deben estar en cero)

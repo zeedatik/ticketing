@@ -1,5 +1,5 @@
 # Cifrado en reposo y auditoria
-# Generado: 2026-12-07T13:47:13Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:19:41Z  |  Comando: bash scripts/collect-evidence.sh
 
 ## KMS: rotacion automatica de la llave
 rotacion automatica anual: True

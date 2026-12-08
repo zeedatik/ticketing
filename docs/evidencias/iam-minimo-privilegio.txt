@@ -1,5 +1,5 @@
 # IAM de minimo privilegio del usuario de la aplicacion
-# Generado: 2026-12-07T13:46:59Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:19:25Z  |  Comando: bash scripts/collect-evidence.sh
 
 ## Politica en linea (lo unico que puede hacer la aplicacion)
 {
@@ -88,6 +88,23 @@
 |  eks:CreateCluster          |  implicitDeny  |
 |  rds:CreateDBInstance       |  implicitDeny  |
 +-----------------------------+----------------+
+## Rol de GitHub Actions para el seguimiento diario de costos (credenciales temporales por OIDC, sin llaves)
+Confianza: quien puede asumir el rol
+{
+    "Accion": "sts:AssumeRoleWithWebIdentity",
+    "Condicion": {
+        "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+            "token.actions.githubusercontent.com:sub": "repo:zeedatik@343229118/ticketing@1486645794:ref:refs/heads/main"
+        }
+    }
+}
+Permisos del rol (solo lectura de un presupuesto)
+{
+    "Accion": "budgets:ViewBudget",
+    "Recurso": "arn:aws:budgets::<ID_CUENTA>:budget/mesa-ayuda-dev-monthly-budget"
+}
+
 ## Simulacion de permisos (acciones que SI necesita, sobre su recurso)
 ------------------------------
 |   SimulatePrincipalPolicy  |

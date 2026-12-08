@@ -58,6 +58,13 @@ echo "2/8 IAM de minimo privilegio"
   aws iam simulate-principal-policy --policy-source-arn "arn:aws:iam::${ACC}:user/${U}" \
     --action-names ec2:RunInstances iam:CreateUser s3:GetObject kms:Decrypt ses:DeleteEmailIdentity cognito-idp:DeleteUserPool eks:CreateCluster rds:CreateDBInstance \
     --query 'EvaluationResults[].{Accion:EvalActionName,Resultado:EvalDecision}' --output table
+  echo "## Rol de GitHub Actions para el seguimiento diario de costos (credenciales temporales por OIDC, sin llaves)"
+  RN="${PROJECT}-github-cost-reporter"
+  echo "Confianza: quien puede asumir el rol"
+  aws iam get-role --role-name "$RN" --query 'Role.AssumeRolePolicyDocument.Statement[0].{Accion:Action,Condicion:Condition}' --output json 2>&1
+  echo "Permisos del rol (solo lectura de un presupuesto)"
+  aws iam get-role-policy --role-name "$RN" --policy-name "${PROJECT}-cost-reporter-policy" --query 'PolicyDocument.Statement[0].{Accion:Action,Recurso:Resource}' --output json 2>&1
+  echo
   echo "## Simulacion de permisos (acciones que SI necesita, sobre su recurso)"
   TOPIC="$(aws sns list-topics --region "$REGION" --query "Topics[?contains(TopicArn,'${PROJECT}-ticket-events')].TopicArn | [0]" --output text)"
   aws iam simulate-principal-policy --policy-source-arn "arn:aws:iam::${ACC}:user/${U}" \

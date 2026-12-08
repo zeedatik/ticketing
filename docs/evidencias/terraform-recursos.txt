@@ -1,10 +1,11 @@
 # Infraestructura como codigo: recursos gestionados por Terraform (cantidad por tipo)
-# Generado: 2026-12-07T13:47:21Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:19:49Z  |  Comando: bash scripts/collect-evidence.sh
 
    6 aws_subnet
    6 aws_route_table_association
    4 aws_ecr_repository
    4 aws_ecr_lifecycle_policy
+   3 module
    3 aws_security_group
    3 aws_route_table
    3 aws_cognito_user_group
@@ -33,7 +34,7 @@
    1 aws_cloudtrail
    1 aws_budgets_budget
 
-Total de recursos (sin fuentes de datos): 55
+Total de recursos (sin fuentes de datos): 58
 Banderas de recursos costosos (deben ser false):
 enable_nat_gateway      = false
 enable_rds              = false

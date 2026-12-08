@@ -101,7 +101,7 @@ estados) y **administrador** (además gestiona roles y consulta el panel **Siste
 | Cognito | AWS, gestionado | Registro, inicio de sesión y grupos de roles |
 | SNS, SQS y DLQ | AWS, gestionados | Desacoplan la API del envío de correo, con reintentos y cola de mensajes muertos |
 | SES | AWS, gestionado | Correo desde `alertas@redesnoc-alert.xyz`, firmado con DKIM |
-| Terraform | IaC | 55 recursos gestionados (`docs/evidencias/terraform-recursos.txt`) |
+| Terraform | IaC | 58 recursos gestionados (`docs/evidencias/terraform-recursos.txt`) |
 
 ### 2.3 Decisiones por fase
 
@@ -164,7 +164,7 @@ permiso de solo lectura limitado al namespace y de la base de datos.
 
 | Área | Medida | Evidencia |
 |---|---|---|
-| IAM de mínimo privilegio | El usuario de la aplicación solo puede publicar en un tema SNS, consumir una cola SQS, enviar correo desde un único remitente, crear y consultar identidades de correo y gestionar los grupos de su user pool. Sin políticas administradas; una sola llave de acceso. Se simuló que **no** puede lanzar instancias, crear usuarios IAM, leer S3, usar KMS, borrar identidades de SES, borrar el user pool ni crear EKS o RDS | `iam-minimo-privilegio.txt` |
+| IAM de mínimo privilegio | El usuario de la aplicación solo puede publicar en un tema SNS, consumir una cola SQS, enviar correo desde un único remitente, crear y consultar identidades de correo y gestionar los grupos de su user pool. Sin políticas administradas; una sola llave de acceso. El seguimiento diario de costos usa un rol aparte, de solo lectura de un único presupuesto, que solo este repositorio puede asumir por OIDC (sin llaves). Se simuló que **no** puede lanzar instancias, crear usuarios IAM, leer S3, usar KMS, borrar identidades de SES, borrar el user pool ni crear EKS o RDS | `iam-minimo-privilegio.txt` |
 | Segmentación de red | Todo el tráfico entre pods está denegado por defecto (NetworkPolicy); solo existen los flujos frontend a API a base de datos, hacia AWS por el puerto 443 y la lectura de la API de Kubernetes. Se probaron conexiones permitidas y bloqueadas | `seguridad-k8s.txt` |
 | Exposición | Sin puertos publicados a la red: el front escucha solo en loopback y se publica por túnel de Cloudflare. El firewall del servidor solo admite SSH. Desde otra máquina de la LAN el puerto 8080 no responde | `seguridad-k8s.txt`, `hardening-host.txt` |
 | Cifrado en tránsito | TLS 1.3 con certificado válido, HSTS, CSP con `upgrade-insecure-requests`. Hacia AWS solo HTTPS (puerto 443). El último tramo, de `cloudflared` a nginx, es loopback dentro del mismo servidor | `https-publico.txt` |
@@ -305,6 +305,15 @@ kubectl -n mesa-ayuda get pods,hpa
 
 **3. Publicación**: en Cloudflare Zero Trust, dentro del túnel, crear una aplicación publicada hacia `http://localhost:8080`.
 Activar Always Use HTTPS, Bot Fight Mode y una regla de tasa sobre `/api/v1/auth/*`.
+
+**3b. Seguimiento diario de costos (opcional)**: define en `terraform.tfvars` los valores `github_repo`, `github_owner_id` y
+`github_repo_id` (los IDs son públicos: `gh api repos/<usuario>/<repo> --jq '.id, .owner.id'`), aplica Terraform y guarda el ARN del
+rol como *secret* del repositorio (un secret se oculta en los registros públicos de Actions; una variable no):
+```bash
+terraform apply
+gh secret set AWS_ROLE_ARN --body "$(terraform output -raw cost_reporter_role_arn)"
+gh workflow run costos.yml          # primera ejecución; después corre solo cada día
+```
 
 **4. Primer administrador**: registrarse en la aplicación, confirmar el correo y, con un usuario administrador de AWS:
 ```bash

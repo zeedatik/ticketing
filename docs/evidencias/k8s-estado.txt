@@ -1,45 +1,45 @@
 # Estado de Kubernetes (k3s) del namespace mesa-ayuda
-# Generado: 2026-12-07T13:47:22Z  |  Comando: bash scripts/collect-evidence.sh
+# Generado: 2026-12-08T02:19:49Z  |  Comando: bash scripts/collect-evidence.sh
 
 Server Version: v1.37.3+k3s1
-NAME         STATUS   ROLES           AGE     VERSION
-zeedatiks1   Ready    control-plane   6h49m   v1.37.3+k3s1
+NAME         STATUS   ROLES           AGE   VERSION
+zeedatiks1   Ready    control-plane   19h   v1.37.3+k3s1
 
 NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE
-deployment.apps/frontend                2/2     2            2           6h46m
-deployment.apps/notifications-service   1/1     1            1           6h46m
-deployment.apps/tickets-service         2/2     2            2           6h46m
+deployment.apps/frontend                2/2     2            2           19h
+deployment.apps/notifications-service   1/1     1            1           19h
+deployment.apps/tickets-service         2/2     2            2           19h
 
 NAME                        READY   AGE
-statefulset.apps/postgres   1/1     6h46m
+statefulset.apps/postgres   1/1     19h
 
 NAME                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)         AGE
-service/frontend          NodePort    10.43.190.190   <none>        8080:8080/TCP   6h46m
-service/postgres          ClusterIP   None            <none>        5432/TCP        6h46m
-service/tickets-service   ClusterIP   10.43.136.250   <none>        8000/TCP        6h46m
+service/frontend          NodePort    10.43.190.190   <none>        8080:8080/TCP   19h
+service/postgres          ClusterIP   None            <none>        5432/TCP        19h
+service/tickets-service   ClusterIP   10.43.136.250   <none>        8000/TCP        19h
 
 NAME                                                  REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
-horizontalpodautoscaler.autoscaling/frontend          Deployment/frontend          cpu: 4%/60%   2         4         2          6h46m
-horizontalpodautoscaler.autoscaling/tickets-service   Deployment/tickets-service   cpu: 3%/60%   2         6         2          6h46m
+horizontalpodautoscaler.autoscaling/frontend          Deployment/frontend          cpu: 4%/60%   2         4         2          19h
+horizontalpodautoscaler.autoscaling/tickets-service   Deployment/tickets-service   cpu: 3%/60%   2         6         2          19h
 
 NAME                                         MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
-poddisruptionbudget.policy/frontend          1               N/A               1                     6h46m
-poddisruptionbudget.policy/tickets-service   1               N/A               1                     6h46m
+poddisruptionbudget.policy/frontend          1               N/A               1                     19h
+poddisruptionbudget.policy/tickets-service   1               N/A               1                     19h
 
 NAME                            SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
-cronjob.batch/postgres-backup   0 3 * * *   <none>     False     0        <none>          6h31m
+cronjob.batch/postgres-backup   0 3 * * *   <none>     False     0        <none>          19h
 
 NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-persistentvolumeclaim/data-postgres-0   Bound    pvc-<UUID>   5Gi        RWO            local-path     <unset>                 6h46m
-persistentvolumeclaim/pg-backups        Bound    pvc-<UUID>   2Gi        RWO            local-path     <unset>                 6h31m
+persistentvolumeclaim/data-postgres-0   Bound    pvc-<UUID>   5Gi        RWO            local-path     <unset>                 19h
+persistentvolumeclaim/pg-backups        Bound    pvc-<UUID>   2Gi        RWO            local-path     <unset>                 19h
 
 NAME                                     READY   STATUS    RESTARTS   AGE
-frontend-68f68d8c4-mkbwk                 1/1     Running   0          6h12m
-frontend-68f68d8c4-w8kmm                 1/1     Running   0          6h8m
-notifications-service-7fbffff96c-h2kll   1/1     Running   0          6h6m
-postgres-0                               1/1     Running   0          6h46m
-tickets-service-749ccd4d8-qm2tb          1/1     Running   0          6h8m
-tickets-service-749ccd4d8-znhxf          1/1     Running   0          6h12m
+frontend-68f68d8c4-mkbwk                 1/1     Running   0          18h
+frontend-68f68d8c4-w8kmm                 1/1     Running   0          18h
+notifications-service-7fbffff96c-h2kll   1/1     Running   0          18h
+postgres-0                               1/1     Running   0          19h
+tickets-service-749ccd4d8-qm2tb          1/1     Running   0          18h
+tickets-service-749ccd4d8-znhxf          1/1     Running   0          18h
 
 Imagenes en uso:
 frontend-68f68d8c4-mkbwk  localhost:5000/mesa/frontend:latest 
@@ -65,5 +65,5 @@ frontend-68f68d8c4-mkbwk                 1m           7Mi
 frontend-68f68d8c4-w8kmm                 1m           7Mi             
 notifications-service-7fbffff96c-h2kll   1m           43Mi            
 postgres-0                               14m          47Mi            
-tickets-service-749ccd4d8-qm2tb          3m           53Mi            
-tickets-service-749ccd4d8-znhxf          3m           54Mi            
+tickets-service-749ccd4d8-qm2tb          3m           67Mi            
+tickets-service-749ccd4d8-znhxf          3m           67Mi            
